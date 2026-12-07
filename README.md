@@ -1,1 +1,36 @@
-# interview
+# AI 面试助手
+
+面向个人的面试准备和问答工作台。当前提供简历、岗位、模型中心、手动面试问答、浏览器本机音频转写和复盘。桌面采音、模拟面试、OCR 和知识库不在当前版本中。
+
+## 本地运行
+
+使用 `uv` 管理 Python 和依赖。项目默认使用 Python 3.13；`uv.lock` 固定依赖版本。
+
+```sh
+uv sync --locked
+uv run --locked uvicorn interview.app:app --host 127.0.0.1 --port 8010
+```
+
+打开 `http://127.0.0.1:8010` 注册本地账号。模型中心按「供应商 → 模型 → 业务路由」配置，先在 Playground 测试再提交真实简历。当前只支持 OpenAI Compatible Chat Completions，模型名按供应商实际配置填写。
+
+新增模型时，可先选择供应商，再用「获取供应商模型」从其 `GET /models` 接口读取模型 ID。不支持列表接口时仍可手动填写；出现在列表中不代表该模型支持文本对话或流式输出。
+
+可使用 `INTERVIEW_PROVIDER_HOSTS`（逗号分隔的域名）由部署者配置额外可信 HTTPS 供应商。启用该项等于允许应用向这些域名发请求并传输所选模型的上下文，仅加入自己信任的域名。请求不跟随重定向。
+
+默认 SQLite 文件和本地生成的加密密钥保存在用户数据目录（`$XDG_DATA_HOME/interview-assistant` 或 `~/.local/share/interview-assistant`）。可设置 `INTERVIEW_DATA_DIR` 与 `INTERVIEW_SECRET_KEY`（Fernet key）管理数据和密钥；请勿放进 Web 根目录，更换密钥会导致旧 API Key 无法解密。当前版本用于本地或受限网络试用，不宜直接暴露公网。
+
+## 音频转写
+
+在允许使用和录音的会议或模拟面试中，通过受支持的 Chromium 浏览器打开 HTTPS 或 `localhost`。在面试工作台选择麦克风或会议标签页音频，再点击「开始转写」。选择会议标签页时需在浏览器弹窗中打开该标签页的音频共享。
+
+只有浏览器支持所选语言的本机语音识别时才可转写；首次使用可能下载语言包。不支持时不会自动切换到云端。应用不保存或上传音频，也不会自动提交转写文字；点「填入问题」后可修改并手动提交。远程局域网的裸 HTTP 和原生会议客户端的系统回放音频不在此模式的支持范围内。
+
+## 验证
+
+```sh
+uv run --locked python -m unittest discover -s tests -v
+node --check web/app.js
+node tests/test_audio.js
+```
+
+自动化测试不会调用真实供应商。分阶段范围与验收见 [实施计划](docs/implementation-plan.md)。

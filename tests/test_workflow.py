@@ -1,0 +1,394 @@
+import json
+import sqlite3
+import unittest
+from contextlib import closing
+from io import BytesIO
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import httpx
+from docx import Document
+from fastapi.testclient import TestClient
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+from interview.app import JOB_SECTIONS, RESUME_SECTIONS, build_app
+from interview.models import ModelFailure, generate
+
+
+def register(client, email="candidate@example.com"):
+    return client.post("/api/register", json={"email": email, "password": "sample passphrase"})
+
+
+class WorkflowTest(unittest.TestCase):
+    def setUp(self):
+        self.directory = self.enterContext(TemporaryDirectory())
+        self.app = build_app(self.directory)
+        self.client = self.enterContext(TestClient(self.app))
+        self.assertEqual(register(self.client).status_code, 201)
+
+    def post(self, path, data=None, code=200):
+        response = self.client.post("/api" + path, json=data)
+        self.assertEqual(response.status_code, code, response.text)
+        if "ndjson" in response.headers.get("content-type", ""):
+            return [json.loads(line) for line in response.text.splitlines()]
+        return response.json()
+
+    def configure(self):
+        provider = self.post("/providers", {"name": "Test", "url": "https://api.openai.com/v1", "key": "private-test-key"})
+        self.assertNotIn("key", provider)
+        self.assertTrue(provider["key_set"])
+        with closing(sqlite3.connect(f"{self.directory}/interview.sqlite3")) as database:
+            saved = json.loads(database.execute("SELECT data FROM items WHERE kind='providers'").fetchone()[0])
+        self.assertNotIn("private-test-key", saved["key"])
+        primary = self.post("/models", {"name": "primary", "label": "Primary", "provider": provider["id"]})
+        fallback = self.post("/models", {"name": "fallback", "label": "Fallback", "provider": provider["id"]})
+        for scene in ("resume_analysis", "job_analysis", "interview_answer", "interview_review"):
+            response = self.client.put(f"/api/routes/{scene}", json={"primary": primary["id"], "fallback": fallback["id"]})
+            self.assertEqual(response.status_code, 200, response.text)
+        return primary, fallback
+
+    def test_complete_workflow(self):
+        primary, fallback = self.configure()
+        resume = self.post("/resumes", {"name": "Backend", "text": "Worked with Python on a scheduler"})
+        job = self.post("/jobs", {"name": "Engineer", "company": "Example", "resume": resume["id"], "text": "Python backend"})
+        session = self.post("/interviews", {"name": "Practice", "job": job["id"]}, 201)
+        self.assertEqual(session["resume"], resume["id"])
+
+        def upstream(cipher, model, provider, messages, stream, structured=False, low_latency=False):
+            self.assertEqual(cipher.decrypt(provider["key"].encode()), b"private-test-key")
+            prompt = messages[-1]["content"]
+            if "只提取简历" in prompt:
+                yield json.dumps(RESUME_SECTIONS, ensure_ascii=False), None
+            elif "对照岗位" in prompt:
+                yield json.dumps(JOB_SECTIONS, ensure_ascii=False), None
+            elif "复盘" in prompt:
+                yield "Review theory", None
+            else:
+                self.assertIn("Worked with Python", prompt)
+                if model["id"] == primary["id"]:
+                    raise ModelFailure("upstream unavailable")
+                self.assertEqual(model["id"], fallback["id"])
+                self.assertTrue(stream)
+                yield "Start ", None
+                yield "here.", {"prompt_tokens": 10, "completion_tokens": 3}
+
+        with patch("interview.models.events", upstream):
+            self.assertEqual(self.post(f"/resumes/{resume['id']}/analyze")["analysis"], RESUME_SECTIONS)
+            self.assertEqual(self.post(f"/jobs/{job['id']}/analyze")["analysis"], JOB_SECTIONS)
+            path = f"/interviews/{session['id']}"
+            answer = self.post(path + "/answer", {"text": "How does it work?"})
+            self.assertEqual(answer[0], {"delta": "Start "})
+            self.assertEqual(answer[-1]["result"], "Start here.")
+            self.assertTrue(answer[-1]["fallback"])
+            self.post(path + "/answer", {"text": "How does it work?", "retry": True})
+            self.assertEqual(self.client.patch("/api" + path, json={"status": "paused"}).status_code, 200)
+            self.post(path + "/answer", {"text": "A new question"}, 409)
+            self.assertEqual(self.client.patch("/api" + path, json={"status": "ended"}).status_code, 200)
+            self.assertEqual(self.post(path + "/review")[-1]["result"], "Review theory")
+        saved = self.client.get("/api" + path).json()
+        self.assertEqual(len(saved["messages"]), 1)
+        self.assertEqual(saved["review"], "Review theory")
+        self.assertEqual(saved["messages"][0]["model"], "Fallback")
+        self.assertEqual(self.client.delete("/api/routes/interview_review").status_code, 204)
+        self.assertNotIn("interview_review", self.client.get("/api/workspace").json()["routes"])
+
+    def test_partial_stream_never_falls_back_or_persists(self):
+        primary, _ = self.configure()
+        session = self.post("/interviews", {"name": "New interview"}, 201)
+
+        def upstream(cipher, model, provider, messages, stream, structured=False, low_latency=False):
+            self.assertEqual(model["id"], primary["id"])
+            yield "Partial answer", None
+            raise ModelFailure("connection lost")
+
+        with patch("interview.models.events", upstream):
+            result = self.post(f"/interviews/{session['id']}/answer", {"text": "What is a queue?"})
+        self.assertEqual(result, [{"delta": "Partial answer"}, {"error": "connection lost"}])
+        self.assertEqual(self.client.get(f"/api/interviews/{session['id']}").json()["messages"], [])
+
+    def test_interview_answer_refuses_a_model_without_streaming(self):
+        primary, _ = self.configure()
+        response = self.client.put(f"/api/models/{primary['id']}", json={**primary, "stream": False})
+        self.assertEqual(response.status_code, 200, response.text)
+        session = self.post("/interviews", {"name": "Practice", "override": primary["id"]}, 201)
+        response = self.post(f"/interviews/{session['id']}/answer", {"text": "Continue"}, 409)
+        self.assertIn("面试回答需要流式模型", response["detail"])
+
+    def test_deepseek_answer_emits_first_delta_before_upstream_finishes(self):
+        from cryptography.fernet import Fernet
+
+        cipher = Fernet(Fernet.generate_key())
+        model = {"name": "deepseek-flash", "label": "Flash", "stream": True, "timeout": 30,
+                 "token_parameter": "max_tokens", "max_tokens": 1800, "temperature": None}
+        provider = {"url": "https://api.deepseek.com", "key": cipher.encrypt(b"test-key").decode()}
+        allow_finish = False
+
+        class UpstreamStream(httpx.SyncByteStream):
+            def __iter__(self):
+                yield b'data: {"choices":[{"delta":{"content":"First"}}]}\n\n'
+                if not allow_finish:
+                    raise AssertionError("Upstream was drained before the first delta was emitted")
+                yield b'data: {"choices":[{"delta":{"content":" second"},"finish_reason":"stop"}]}\n\n'
+                yield b"data: [DONE]\n\n"
+
+        def upstream(request):
+            payload = json.loads(request.content)
+            self.assertTrue(payload["stream"])
+            self.assertEqual(payload["thinking"], {"type": "disabled"})
+            self.assertEqual(request.headers["accept"], "text/event-stream")
+            return httpx.Response(200, headers={"Content-Type": "text/event-stream"}, stream=UpstreamStream())
+
+        client_factory = httpx.Client
+        with patch("interview.models.httpx.Client", side_effect=lambda **config:
+                   client_factory(**config, transport=httpx.MockTransport(upstream))):
+            chunks = generate(cipher, [(model, provider)], "Continue", stream=True, low_latency=True)
+            self.assertEqual(next(chunks), {"delta": "First"})
+            allow_finish = True
+            self.assertEqual(next(chunks), {"delta": " second"})
+            self.assertEqual(list(chunks)[-1]["result"], "First second")
+
+    def test_self_introduction_requests_a_direct_answer_without_inventing_experience(self):
+        self.configure()
+        session = self.post("/interviews", {"name": "Practice", "style": "技术"}, 201)
+
+        def upstream(cipher, model, provider, messages, stream, structured=False, low_latency=False):
+            prompt = messages[-1]["content"]
+            rules, data = prompt.split("\n面试资料：", 1)
+            self.assertIn("第一句立即回答问题", rules)
+            self.assertIn("自我介绍直接用第一人称成稿", rules)
+            self.assertIn("不要声明资料缺失，也不要编造经历", rules)
+            self.assertIn("不给标题、前置说明、答题框架", rules)
+            self.assertEqual(json.loads(data), {"当前问题": "自我介绍一下"})
+            yield "你好，我叫[姓名]，主要做[方向]。", None
+
+        path = f"/interviews/{session['id']}/answer"
+        with patch("interview.models.events", upstream):
+            result = self.post(path, {"text": "自我介绍一下"})
+            regenerated = self.post(path, {"text": "自我介绍一下", "retry": True})
+        self.assertEqual(result[-1]["result"], regenerated[-1]["result"])
+        saved = self.client.get(f"/api/interviews/{session['id']}").json()["messages"]
+        self.assertEqual(len(saved), 1)
+        self.assertEqual(saved[0]["answer"], result[-1]["result"])
+
+    def test_detailed_followup_prefers_key_capabilities_to_concise_style(self):
+        self.configure()
+        session = self.post("/interviews", {"name": "Practice", "style": "技术"}, 201)
+        path = f"/interviews/{session['id']}/answer"
+
+        def upstream(cipher, model, provider, messages, stream, structured=False, low_latency=False):
+            rules, data = messages[-1]["content"].split("\n面试资料：", 1)
+            context = json.loads(data)
+            if context["当前问题"] == "Agent 开发需要哪些能力？":
+                yield "先考虑任务拆解和工具调用。举例说，某项目接入过 20 个工具。", None
+                return
+            self.assertEqual(context["当前问题"], "详细说一下")
+            self.assertEqual(context["历史"][0]["问题"], "Agent 开发需要哪些能力？")
+            self.assertIn("不受默认风格和简短字数限制", rules)
+            self.assertIn("若指定某一点，只展开该点", rules)
+            self.assertIn("每一点说明为什么重要、实际怎么做", rules)
+            self.assertIn("历史中的 AI 建议仅用于理解追问，不是个人经历的证据", rules)
+            self.assertNotIn("简历", context)
+            yield "1. 任务拆解：把目标变成可验证的步骤。\n2. 工具调用：校验输入并处理失败。", None
+
+        with patch("interview.models.events", upstream):
+            self.post(path, {"text": "Agent 开发需要哪些能力？"})
+            followup = self.post(path, {"text": "详细说一下"})
+        self.assertIn("\n2. 工具调用", followup[-1]["result"])
+
+    def test_project_followup_combines_resume_facts_and_technical_knowledge(self):
+        self.configure()
+        resume_text = "负责客服 Agent，使用 Redis 保存当前会话。"
+        resume = self.post("/resumes", {"name": "Candidate", "text": resume_text})
+        session = self.post("/interviews", {"name": "Practice", "resume": resume["id"]}, 201)
+        answer = "我在项目里用 Redis 保存当前会话。设计上可以给会话设置过期时间，并用滚动摘要减少长对话占用。"
+
+        def upstream(cipher, model, provider, messages, stream, structured=False, low_latency=False):
+            rules, data = messages[-1]["content"].split("\n面试资料：", 1)
+            context = json.loads(data)
+            self.assertEqual(context["当前问题"], "记忆层如何做的")
+            self.assertEqual(context["简历"]["text"], resume_text)
+            self.assertIn("结合简历中的相关真实经历和你自身的技术知识", rules)
+            self.assertIn("即使简历没有相关实现细节，也要正面回答技术问题", rules)
+            self.assertIn("不要把建议说成已经实施的事实", rules)
+            self.assertTrue(stream)
+            yield answer, None
+
+        path = f"/interviews/{session['id']}/answer"
+        with patch("interview.models.events", upstream):
+            self.assertEqual(self.post(path, {"text": "记忆层如何做的"})[-1]["result"], answer)
+
+    def test_streamed_analysis_only_saves_a_valid_completed_result(self):
+        primary, _ = self.configure()
+        resume = self.post("/resumes", {"name": "Resume", "text": "Test resume"})
+        job = self.post("/jobs", {"name": "Engineer", "resume": resume["id"], "text": "Test JD"})
+        resume_path = f"/resumes/{resume['id']}/analyze?stream=true"
+        job_path = f"/jobs/{job['id']}/analyze?stream=true"
+        job_json = json.dumps(JOB_SECTIONS, ensure_ascii=False)
+
+        def upstream(cipher, model, provider, messages, stream, structured=False, low_latency=False):
+            self.assertEqual(model["id"], primary["id"])
+            self.assertTrue(stream)
+            self.assertTrue(structured)
+            if "只提取简历" in messages[-1]["content"]:
+                yield '{"incomplete":', None
+            else:
+                yield job_json[:15], None
+                yield job_json[15:], None
+
+        with patch("interview.models.events", upstream):
+            failed = self.post(resume_path)
+            success = self.post(job_path)
+
+        self.assertEqual(failed[0], {"phase": "waiting"})
+        self.assertEqual(failed[1], {"delta": '{"incomplete":'})
+        self.assertIn("error", failed[-1])
+        self.assertEqual(success[:4], [
+            {"phase": "waiting"}, {"delta": job_json[:15]}, {"delta": job_json[15:]}, {"phase": "saving"},
+        ])
+        self.assertEqual(success[-1]["result"], JOB_SECTIONS)
+        workspace = self.client.get("/api/workspace").json()
+        self.assertIsNone(workspace["resumes"][0]["analysis"])
+        self.assertEqual(workspace["jobs"][0]["analysis"], JOB_SECTIONS)
+
+    def test_auth_isolation_and_provider_restrictions(self):
+        resume = self.post("/resumes", {"name": "Private", "text": "Private details"})
+        primary, _ = self.configure()
+        other = TestClient(self.app)
+        self.assertEqual(other.get("/api/workspace").status_code, 401)
+        self.assertEqual(register(other, "other@example.com").status_code, 201)
+        self.assertEqual(other.get("/api/workspace").json()["resumes"], [])
+        self.assertEqual(other.delete(f"/api/resumes/{resume['id']}").status_code, 404)
+        self.assertEqual(other.put("/api/routes/interview_answer", json={"primary": primary["id"]}).status_code, 404)
+        self.assertEqual(self.client.post("/api/providers", json={
+            "name": "Not allowed", "url": "https://unapproved.example.com/v1", "key": "example"
+        }).status_code, 422)
+        self.assertEqual(self.client.post("/api/logout", headers={"Origin": "https://other.example.com"}).status_code, 403)
+        self.assertEqual(self.client.post("/api/logout").status_code, 204)
+        self.assertEqual(self.client.get("/api/workspace").status_code, 401)
+        self.assertEqual(self.client.post("/api/login", json={
+            "email": "candidate@example.com", "password": "sample passphrase"
+        }).status_code, 200)
+
+    def test_model_timeout_has_no_configured_upper_limit(self):
+        provider = self.post("/providers", {"name": "Test", "url": "https://api.openai.com/v1", "key": "test-key"})
+        data = {"name": "test-model", "label": "Test model", "provider": provider["id"], "timeout": "300"}
+        model = self.post("/models", data)
+        self.assertEqual(model["timeout"], 300)
+        response = self.client.put(f"/api/models/{model['id']}", json={**data, "timeout": 1800})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["timeout"], 1800)
+        self.post("/models", {**data, "timeout": 4}, 422)
+
+    def test_provider_catalog(self):
+        provider = {"name": "Test", "url": "https://api.openai.com/v1", "key": "private-test-key"}
+        saved = self.post("/providers", provider)
+        path = f"/api/providers/{saved['id']}/models"
+        other = TestClient(self.app)
+        self.assertEqual(other.get(path).status_code, 401)
+        self.assertEqual(register(other, "other@example.com").status_code, 201)
+        self.assertEqual(other.get(path).status_code, 404)
+
+        client_factory = httpx.Client
+
+        def upstream(request):
+            self.assertEqual(request.method, "GET")
+            self.assertEqual(str(request.url), "https://api.openai.com/v1/models")
+            self.assertEqual(request.headers["authorization"], "Bearer private-test-key")
+            return httpx.Response(200, json={"data": [
+                {"id": "model-b"}, {"id": "model-a"}, {"id": "model-b"}, {"id": ""}, {"id": 9}, None,
+            ]})
+
+        with patch("interview.models.httpx.Client", side_effect=lambda **config:
+                   client_factory(**config, transport=httpx.MockTransport(upstream))):
+            response = self.client.get(path)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json(), {"models": ["model-a", "model-b"]})
+
+        def forbidden(request):
+            return httpx.Response(403, text="upstream error containing private-test-key")
+
+        with patch("interview.models.httpx.Client", side_effect=lambda **config:
+                   client_factory(**config, transport=httpx.MockTransport(forbidden))):
+            response = self.client.get(path)
+        self.assertEqual(response.status_code, 502)
+        self.assertIn("HTTP 403", response.json()["detail"])
+        self.assertNotIn("private-test-key", response.text)
+
+        response = self.client.put(f"/api/providers/{saved['id']}", json={**provider, "enabled": False})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get(path).status_code, 409)
+
+    def test_deepseek_analysis_disables_thinking_and_reports_truncation(self):
+        provider = self.post("/providers", {
+            "name": "DeepSeek", "url": "https://api.deepseek.com", "key": "test-key"
+        })
+        model = self.post("/models", {
+            "name": "deepseek-flash", "label": "Flash", "provider": provider["id"]
+        })
+        self.assertEqual(self.client.put("/api/routes/resume_analysis", json={"primary": model["id"]}).status_code, 200)
+        resume = self.post("/resumes", {"name": "Sample", "text": "Synthetic test resume"})
+        path = f"/resumes/{resume['id']}/analyze"
+        client_factory = httpx.Client
+        replies = iter([
+            {"finish_reason": "length", "message": {"content": "", "reasoning_content": "private reasoning"}},
+            {"finish_reason": "stop", "message": {"content": None, "reasoning_content": "private reasoning"}},
+            {"finish_reason": "stop", "message": {"content": json.dumps(RESUME_SECTIONS, ensure_ascii=False)}},
+        ])
+
+        def upstream(request):
+            payload = json.loads(request.content)
+            self.assertEqual(payload["thinking"], {"type": "disabled"})
+            self.assertFalse(payload["stream"])
+            return httpx.Response(200, json={"choices": [next(replies)]})
+
+        with patch("interview.models.httpx.Client", side_effect=lambda **config:
+                   client_factory(**config, transport=httpx.MockTransport(upstream))):
+            truncated = self.post(path, code=502)
+            self.assertIn("1800 Token", truncated["detail"])
+            reasoning_only = self.post(path, code=502)
+            self.assertIn("只返回了推理内容", reasoning_only["detail"])
+            self.assertNotIn("private reasoning", reasoning_only["detail"])
+            self.assertIsNone(self.client.get("/api/workspace").json()["resumes"][0]["analysis"])
+            self.assertEqual(self.post(path)["analysis"], RESUME_SECTIONS)
+
+    def test_document_ingestion(self):
+        document = Document()
+        document.add_paragraph("Backend experience")
+        output = BytesIO()
+        document.save(output)
+        pdf = PdfWriter()
+        page = pdf.add_blank_page(250, 100)
+        font = DictionaryObject()
+        font[NameObject("/Type")] = NameObject("/Font")
+        font[NameObject("/Subtype")] = NameObject("/Type1")
+        font[NameObject("/BaseFont")] = NameObject("/Helvetica")
+        page[NameObject("/Resources")] = DictionaryObject({
+            NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})
+        })
+        content = DecodedStreamObject()
+        content.set_data(b"BT /F1 12 Tf 10 20 Td (Backend PDF resume) Tj ET")
+        page[NameObject("/Contents")] = content
+        pdf_output = BytesIO()
+        pdf.write(pdf_output)
+        blank = PdfWriter()
+        blank.add_blank_page(100, 100)
+        blank_output = BytesIO()
+        blank.write(blank_output)
+        for name, content, code, text in [
+            ("resume.txt", "我的简历".encode(), 200, "我的简历"),
+            ("resume.md", b"# Resume", 200, "# Resume"),
+            ("resume.docx", output.getvalue(), 200, "Backend experience"),
+            ("resume.pdf", pdf_output.getvalue(), 200, "Backend PDF resume"),
+            ("empty.pdf", blank_output.getvalue(), 422, None),
+            ("bad.exe", b"Invalid", 415, None),
+        ]:
+            with self.subTest(name=name):
+                response = self.client.post("/api/extract", headers={"X-Filename": name}, content=content)
+                self.assertEqual(response.status_code, code, response.text)
+                if text:
+                    self.assertEqual(response.json()["text"], text)
+
+
+if __name__ == "__main__":
+    unittest.main()
