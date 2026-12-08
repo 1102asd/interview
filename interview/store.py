@@ -36,6 +36,11 @@ class Store:
                     owner INTEGER NOT NULL REFERENCES users(id), scene TEXT NOT NULL,
                     data TEXT NOT NULL, PRIMARY KEY(owner, scene)
                 );
+                CREATE TABLE IF NOT EXISTS interview_bank (
+                    id TEXT PRIMARY KEY, category TEXT NOT NULL, role TEXT NOT NULL,
+                    question TEXT NOT NULL, data TEXT NOT NULL, search_text TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS bank_category ON interview_bank(category, question);
             """)
         key = os.environ.get("INTERVIEW_SECRET_KEY")
         if not key:

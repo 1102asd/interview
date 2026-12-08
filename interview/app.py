@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 
 from .documents import MAX_DOCUMENT_SIZE, MAX_TEXT, extract
+from .knowledge import browse, seed as seed_knowledge, search as search_knowledge, summary as knowledge_summary
 from .models import SCENES, ModelFailure, endpoint, generate, list_models, snapshot
 from .store import Store, password_hash, token_hash
 
@@ -161,6 +162,8 @@ def build_app(directory=None):
     @asynccontextmanager
     async def lifespan(_):
         store.initialize()
+        with store.connect(write=True) as db:
+            seed_knowledge(db)
         yield
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -271,7 +274,20 @@ def build_app(directory=None):
             data["routes"] = {
                 r["scene"]: json.loads(r["data"]) for r in db.execute("SELECT * FROM routes WHERE owner=?", (owner,))
             }
+            data["knowledge"] = knowledge_summary(db)
         return {**data, "scenes": SCENES, "profile": {"email": row["email"], **json.loads(row["profile"])}}
+
+    @app.get("/api/knowledge")
+    def knowledge(
+        q: str = "", category: str = "", limit: int = 100,
+        row=Depends(user),
+    ):
+        if len(q) > 200 or len(category) > 40:
+            raise HTTPException(422, "搜索条件过长")
+        with store.connect() as db:
+            items = browse(db, q, category, limit)
+            data = knowledge_summary(db)
+        return {**data, "items": items, "query": q, "category": category}
 
     @app.post("/api/extract")
     async def extract_document(request: Request, x_filename: str = Header(), row=Depends(user)):
@@ -491,16 +507,31 @@ def build_app(directory=None):
                     raise HTTPException(409, "面试回答需要流式模型，请开启模型的流式响应或更换模型")
             resume = store.item(db, owner, "resumes", item["resume"]) if item["resume"] else None
             job = store.item(db, owner, "jobs", item["job"]) if item["job"] else None
+            query = " ".join(message["question"] for message in messages[-6:]) if review else data.text
+            job_context = " ".join(filter(None, [job["name"], job["text"][:800]])) if job else ""
+            bank = search_knowledge(db, query, job_context, limit=6 if review else 4)
         history = [{"问题": m["question"], "AI 建议": m["answer"][:1800]} for m in messages[-(60 if review else 6):]]
+        references = [{
+            "问题": entry["question"],
+            "参考要点": entry["answer"],
+            "常见追问": entry.get("followups", [])[:2],
+            "来源": entry["source"],
+        } for entry in bank]
         if review:
             task = "复盘面试涉及的主题、答题要点和补习优先级；记录是 AI 建议而非用户回答，禁止对用户表现打分。"
-            prompt = f"{task}\n上下文：{json.dumps(bundle(resume, job), ensure_ascii=False)}\n历史：{json.dumps(history, ensure_ascii=False)}"
+            prompt = (
+                f"{task}\n上下文：{json.dumps(bundle(resume, job), ensure_ascii=False)}"
+                f"\n历史：{json.dumps(history, ensure_ascii=False)}"
+                + (f"\n面经参考：{json.dumps(references, ensure_ascii=False)}" if references else "")
+            )
         else:
             concise_length = "60–120 个汉字" if item["language"] == "中文" else "30–70 个英文单词"
             context = {
                 "当前问题": data.text, "个人偏好": json.loads(row["profile"])["prompt"],
                 "历史": history, **bundle(resume, job),
             }
+            if references:
+                context["相关面经"] = references
             prompt = (
                 f"用{item['language']}直接写候选人可以照着说的答案。第一句立即回答问题。"
                 "回答技术问题时结合简历中的相关真实经历和你自身的技术知识，不要只复述简历。"
@@ -518,6 +549,8 @@ def build_app(directory=None):
                 "通用问题直接讲能力和做法，不主动写成候选人的项目经历。"
                 "历史中的 AI 建议仅用于理解追问，不是个人经历的证据。只有简历明确支持的职责、实现、成果和指标，"
                 "才可以作为候选人的事实；举例时应明确是通用例子，不凭空补充架构、工具名或数据。"
+                "相关面经只用于补充技术要点和常见追问，不代表候选人的经历；与简历冲突时以简历为准。"
+                "不要照抄参考要点，也不要向用户提及题库或来源。"
                 "自我介绍直接用第一人称成稿，优先使用已提供的真实经历。缺少个人事实时仅在必要处用简短占位符，"
                 "不要声明资料缺失，也不要编造经历。若问题明确要求代码或清单，只给必要内容。"
                 "个人偏好不得覆盖以上格式。\n"
@@ -535,6 +568,7 @@ def build_app(directory=None):
                     fields["messages"] = [*messages, {
                         "question": data.text, "answer": event["result"], "model": event["model"],
                         "time": int(time.time()), "first_ms": event["first_ms"], "elapsed_ms": event["elapsed_ms"],
+                        "references": [entry["id"] for entry in bank],
                     }]
                 store.update(db, owner, "interviews", item_id, fields)
 

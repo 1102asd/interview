@@ -6,9 +6,10 @@ const notice = document.querySelector("#notice");
 const styles = ["简洁", "详细", "技术", "项目经历", "STAR"];
 const languages = ["中文", "English"];
 const pages = [["home", "工作台", "grid"], ["resumes", "简历管理", "file"], ["jobs", "岗位分析", "bag"],
-  ["interviews", "面试记录", "message"], ["models", "模型中心", "cpu"], ["profile", "个人设置", "user"]];
+  ["bank", "面试题库", "book"], ["interviews", "面试记录", "message"], ["models", "模型中心", "cpu"], ["profile", "个人设置", "user"]];
 const labels = {active:"进行中", paused:"已暂停", ended:"已结束"};
-const state = {data:null, auth:"register", page:"home", item:null, selectedTurn:null, tab:"providers", busy:false};
+const state = {data:null, auth:"register", page:"home", item:null, selectedTurn:null, tab:"providers", busy:false,
+  bank:null, bankQuery:"", bankCategory:""};
 let catalogRequest = 0;
 const analysisRuns = new Map();
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[ch]));
@@ -74,6 +75,12 @@ async function navigate() {
       state.item = item;
     } catch (error) { flash(error.message, true); }
   }
+  if (state.page === "bank") {
+    try {
+      state.bank = await api(`/knowledge?q=${encodeURIComponent(state.bankQuery)}&category=${encodeURIComponent(state.bankCategory)}`);
+      if (requested !== location.hash) return;
+    } catch (error) { flash(error.message, true); }
+  }
   render();
 }
 
@@ -116,6 +123,7 @@ function home() {
   const preparation = [
     ["file","简历管理",resume?.name || (resumes.length ? `${resumes.length} 份简历` : "未添加"),"resumes",Boolean(resumes.length)],
     ["bag","岗位分析",job?.name || (jobs.length ? `${jobs.length} 个岗位` : "未添加"),"jobs",Boolean(job?.analysis)],
+    ["book","面试题库",`${state.data.knowledge.total} 道参考题`,"bank",Boolean(state.data.knowledge.total)],
     ["user","回答偏好",`${ongoing?.language || profile.language} · ${ongoing?.style || profile.style}`,"profile",true],
   ];
 
@@ -198,6 +206,23 @@ function collection(kind) {
         button(resume ? "新增简历" : "新增岗位",`new:${kind}`,"primary","plus")));
 }
 
+function bank() {
+  const data = state.bank || {items:[], total:state.data.knowledge.total, categories:state.data.knowledge.categories};
+  return heading("面试题库", `${data.total} 道公开面经题目线索与整理要点`) +
+    `<form class="bank-search" data-form="bank">
+      <label class="field"><span>搜索题目</span><input name="q" value="${esc(state.bankQuery)}" maxlength="200" placeholder="如 RAG、记忆层、缓存穿透"></label>
+      ${select("分类","category",data.categories.map(value => [value,value]),state.bankCategory,"全部分类")}
+      <button class="btn primary">${icon("search")}搜索</button>
+    </form>` +
+    (data.items.length ? `<div class="bank-list">${data.items.map(item => `<article class="bank-entry">
+      <div class="bank-meta"><span class="status active">${esc(item.category)}</span><span class="status">${esc(item.difficulty)}</span><span class="muted">${esc(item.role)}</span></div>
+      <h3>${esc(item.question)}</h3><p class="bank-answer">${esc(item.answer)}</p>
+      <div class="tags">${item.tags.map(tag => `<span class="tag">${esc(tag)}</span>`).join("")}</div>
+      ${item.followups?.length ? `<details><summary>常见追问</summary><ul>${item.followups.map(value => `<li>${esc(value)}</li>`).join("")}</ul></details>` : ""}
+      <p class="bank-source">${esc(item.source.site)} · ${esc(item.source.title)}</p></article>`).join("")}</div>` :
+      empty("book", "没有匹配的题目", "换一个技术关键词或切换分类。"));
+}
+
 function modelPage() {
   const {providers,models,scenes,routes} = state.data;
   const tabs = [["providers","供应商"],["models","模型"],["routes","业务路由"],["test","Playground"]];
@@ -278,7 +303,7 @@ function render() {
   const activeInterview = state.data && state.page === "interviews" && state.item?.status === "active" ? state.item : null;
   interviewAudio.selectInterview(activeInterview?.id || null,activeInterview?.language);
   if (!state.data) { app.innerHTML = auth(); return; }
-  const content = {home, resumes:()=>collection("resumes"), jobs:()=>collection("jobs"), models:modelPage, profile,
+  const content = {home, resumes:()=>collection("resumes"), jobs:()=>collection("jobs"), bank, models:modelPage, profile,
     interviews:()=>state.item ? live(state.item) : heading("面试记录","查看历史问答和面试复盘",button("新建面试","new:interviews","primary","plus")) + interviewRows(state.data.interviews)};
   app.innerHTML = layout(content[state.page]());
   interviewAudio.update();
@@ -542,6 +567,12 @@ document.addEventListener("submit", async event => {
       case "style": state.item = await api(`/interviews/${state.item.id}`,"PATCH",data); render(); flash("风格已更新"); break;
       case "answer": await runAI(`/interviews/${state.item.id}/answer`,data,document.querySelector("#live-result")); break;
       case "test": await runAI(`/models/${data.model}/test`,{text:data.text},document.querySelector("#play-result"),false); break;
+      case "bank":
+        state.bankQuery = data.q.trim();
+        state.bankCategory = data.category;
+        state.bank = await api(`/knowledge?q=${encodeURIComponent(state.bankQuery)}&category=${encodeURIComponent(state.bankCategory)}`);
+        render();
+        break;
     }
   } catch (error) { flash(error.message,true); }
   finally { delete form.dataset.pending; }

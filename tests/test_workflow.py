@@ -218,6 +218,36 @@ class WorkflowTest(unittest.TestCase):
         with patch("interview.models.events", upstream):
             self.assertEqual(self.post(path, {"text": "记忆层如何做的"})[-1]["result"], answer)
 
+    def test_knowledge_bank_search_and_answer_context(self):
+        self.configure()
+        result = self.client.get("/api/knowledge", params={"q": "Agent 记忆层", "category": "Agent"})
+        self.assertEqual(result.status_code, 200, result.text)
+        payload = result.json()
+        self.assertGreaterEqual(payload["total"], 30)
+        self.assertIn("Agent", payload["categories"])
+        self.assertEqual(payload["items"][0]["id"], "agent-memory")
+        self.assertNotIn("search_text", payload["items"][0])
+        self.assertEqual(self.client.get("/api/knowledge", params={"q": "详细说一下"}).json()["items"], [])
+        self.assertEqual(TestClient(self.app).get("/api/knowledge").status_code, 401)
+
+        session = self.post("/interviews", {"name": "Knowledge", "style": "技术"}, 201)
+        path = f"/interviews/{session['id']}/answer"
+
+        def upstream(cipher, model, provider, messages, stream, structured=False, low_latency=False):
+            rules, data = messages[-1]["content"].split("\n面试资料：", 1)
+            context = json.loads(data)
+            self.assertIn("相关面经只用于补充技术要点", rules)
+            self.assertEqual(context["相关面经"][0]["问题"], "Agent 的短期记忆和长期记忆怎么设计？")
+            self.assertEqual(context["相关面经"][0]["来源"]["site"], "牛客网")
+            self.assertTrue(stream)
+            yield "短期记忆保存当前任务状态，长期记忆按用户和任务沉淀事实。", None
+
+        with patch("interview.models.events", upstream):
+            answer = self.post(path, {"text": "Agent 的记忆层如何设计？"})
+        self.assertEqual(answer[-1]["result"], "短期记忆保存当前任务状态，长期记忆按用户和任务沉淀事实。")
+        saved = self.client.get(f"/api/interviews/{session['id']}").json()["messages"][0]
+        self.assertEqual(saved["references"], ["agent-memory"])
+
     def test_streamed_analysis_only_saves_a_valid_completed_result(self):
         primary, _ = self.configure()
         resume = self.post("/resumes", {"name": "Resume", "text": "Test resume"})
