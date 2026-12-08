@@ -9,7 +9,8 @@ const pages = [["home", "工作台", "grid"], ["resumes", "简历管理", "file"
   ["bank", "面试题库", "book"], ["interviews", "面试记录", "message"], ["models", "模型中心", "cpu"], ["profile", "个人设置", "user"]];
 const labels = {active:"进行中", paused:"已暂停", ended:"已结束"};
 const state = {data:null, auth:"register", page:"home", item:null, selectedTurn:null, tab:"providers", busy:false,
-  bank:null, bankQuery:"", bankCategory:""};
+  bank:null, bankQuery:"", bankCategory:"", bankTab:"questions", experiences:null,
+  experienceQuery:"", experienceCategory:""};
 let catalogRequest = 0;
 const analysisRuns = new Map();
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[ch]));
@@ -79,7 +80,11 @@ async function navigate() {
   }
   if (state.page === "bank") {
     try {
-      state.bank = await api(`/knowledge?q=${encodeURIComponent(state.bankQuery)}&category=${encodeURIComponent(state.bankCategory)}`);
+      if (state.bankTab === "experiences") {
+        state.experiences = await api(`/experiences?q=${encodeURIComponent(state.experienceQuery)}&category=${encodeURIComponent(state.experienceCategory)}`);
+      } else {
+        state.bank = await api(`/knowledge?q=${encodeURIComponent(state.bankQuery)}&category=${encodeURIComponent(state.bankCategory)}`);
+      }
       if (requested !== location.hash) return;
     } catch (error) { flash(error.message, true); }
   }
@@ -209,10 +214,36 @@ function collection(kind) {
 }
 
 function bank() {
+  const summary = state.data.knowledge.experiences;
   const data = state.bank || {items:[], total:state.data.knowledge.total, categories:state.data.knowledge.categories};
-  return heading("面试题库", `${data.total} 道公开面经题目线索与整理要点`) +
+  const actual = state.experiences || {items:[], ...summary};
+  const tabs = `<div class="tabs bank-tabs" aria-label="面试题库">${button("整理参考", "bank-tab:questions",
+    state.bankTab === "questions" ? "tab current" : "tab")}${button(`真实面经 ${summary.total}`, "bank-tab:experiences",
+    state.bankTab === "experiences" ? "tab current" : "tab")}</div>`;
+  const headingBlock = heading("面试题库", `${data.total} 道整理参考题 · ${summary.total} 篇真实面经 / ${summary.questions} 道原题`);
+  if (state.bankTab === "experiences") {
+    return headingBlock + tabs +
+      `<form class="bank-search" data-form="experiences">
+        <label class="field"><span>搜索真实原题</span><input name="q" value="${esc(state.experienceQuery)}" maxlength="200" placeholder="如 mamba-state、KV Cache、LRU"></label>
+        ${select("分类","category",actual.categories.map(value => [value,value]),state.experienceCategory,"全部分类")}
+        <button class="btn primary">${icon("search")}搜索</button>
+      </form>` +
+      (actual.items.length ? `<div class="bank-list">${actual.items.map(item => `<article class="bank-entry experience-entry">
+        <div class="bank-meta"><span class="status active">${esc(item.category)}</span><span class="status">${esc(item.company)}</span><span class="muted">${esc([item.date,item.rounds,item.result].filter(value => value && value !== "—").join(" · "))}</span></div>
+        <h3><a href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.title)}</a></h3>
+        <p class="excerpt">${esc([item.company,item.position].filter(Boolean).join(" · "))}</p>
+        <details><summary>${item.questions.length} 道匹配问题</summary><ol class="experience-questions">${item.questions.map(question => `<li>
+          <div><strong>${esc(question.question)}</strong>${question.tag ? `<span class="tag">${esc(question.tag)}</span>` : ""}</div>
+          ${question.round ? `<small>${esc(question.round)}</small>` : ""}
+          ${question.answers.length ? `<p>${esc(question.answers.join(" "))}</p>` : ""}
+        </li>`).join("")}</ol></details>
+        ${item.summary?.length ? `<details><summary>原站总结</summary><ul>${item.summary.map(value => `<li>${esc(value)}</li>`).join("")}</ul></details>` : ""}
+        <p class="bank-source">offerseed 面经 · <a class="text-link" href="${esc(item.url)}" target="_blank" rel="noopener">查看原文</a></p>
+      </article>`).join("")}</div>` : empty("book", "没有匹配的面经", "换一个技术关键词或切换分类。"));
+  }
+  return headingBlock + tabs +
     `<form class="bank-search" data-form="bank">
-      <label class="field"><span>搜索题目</span><input name="q" value="${esc(state.bankQuery)}" maxlength="200" placeholder="如 RAG、记忆层、缓存穿透"></label>
+      <label class="field"><span>搜索整理参考题</span><input name="q" value="${esc(state.bankQuery)}" maxlength="200" placeholder="如 RAG、记忆层、缓存穿透"></label>
       ${select("分类","category",data.categories.map(value => [value,value]),state.bankCategory,"全部分类")}
       <button class="btn primary">${icon("search")}搜索</button>
     </form>` +
@@ -538,6 +569,7 @@ document.addEventListener("click", async event => {
     else if (action === "close") editor.close();
     else if (action === "logout") { await api("/logout","POST"); state.data = null; analysisRuns.clear(); state.auth = "login"; render(); }
     else if (action === "tab") { state.tab = kind; render(); }
+    else if (action === "bank-tab") { state.bankTab = kind; await navigate(); }
     else if (action === "open-models") { state.tab = kind; go("models"); }
     else if (action === "test") { state.tab = "test"; state.testModel = kind; render(); }
     else if (action === "open") go("interviews",kind);
@@ -611,6 +643,12 @@ document.addEventListener("submit", async event => {
         state.bankQuery = data.q.trim();
         state.bankCategory = data.category;
         state.bank = await api(`/knowledge?q=${encodeURIComponent(state.bankQuery)}&category=${encodeURIComponent(state.bankCategory)}`);
+        render();
+        break;
+      case "experiences":
+        state.experienceQuery = data.q.trim();
+        state.experienceCategory = data.category;
+        state.experiences = await api(`/experiences?q=${encodeURIComponent(state.experienceQuery)}&category=${encodeURIComponent(state.experienceCategory)}`);
         render();
         break;
     }

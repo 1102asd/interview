@@ -111,6 +111,11 @@ small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
 .bank-entry summary { cursor:pointer; color:var(--ink); font-weight:600; }
 .bank-entry ul { margin:7px 0 0; padding-inline-start:20px; }
 .bank-source { margin-top:10px; color:var(--muted); font-size:12px; }
+.bank-tabs { margin-bottom:12px; }
+.experience-entry h3 a:hover { color:var(--accent); }
+.experience-questions { margin:8px 0 0; padding-inline-start:21px; display:grid; gap:9px; }
+.experience-questions li > div { display:flex; align-items:baseline; flex-wrap:wrap; gap:7px; color:var(--ink); }
+.experience-questions li p { margin-top:4px; color:var(--muted); }
 .model-chat-options:not([hidden]) { display:grid; gap:13px; }
 .live { display:grid; grid-template-columns:minmax(205px,1fr) minmax(240px,1.6fr) minmax(165px,.75fr); border-block:1px solid var(--line); background:#fff; }
 .live-pane { padding:15px; min-width:0; }

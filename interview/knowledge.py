@@ -5,6 +5,7 @@ from pathlib import Path
 
 
 DATA_PATH = Path(__file__).with_name("data") / "interview_bank.json"
+EXPERIENCES_PATH = Path(__file__).with_name("data") / "offerseed_experiences.json"
 ASCII_WORD = re.compile(r"[a-z][a-z0-9+#._-]*")
 CHINESE_RUN = re.compile(r"[\u4e00-\u9fff]+")
 STOP = {
@@ -22,6 +23,16 @@ def load_bank():
     ids = [item["id"] for item in items]
     if len(ids) != len(set(ids)):
         raise ValueError("面试题库存在重复 ID")
+    return payload
+
+
+@lru_cache(maxsize=1)
+def load_experiences():
+    with EXPERIENCES_PATH.open(encoding="utf-8") as file:
+        payload = json.load(file)
+    ids = [item["id"] for item in payload["experiences"]]
+    if len(ids) != len(set(ids)):
+        raise ValueError("面经合集存在重复 ID")
     return payload
 
 
@@ -59,6 +70,25 @@ def seed(db):
                  question=excluded.question, data=excluded.data,
                  search_text=excluded.search_text""",
             (item["id"], item["category"], item["role"], item["question"], encoded, search_text(item)),
+        )
+
+
+def seed_experiences(db):
+    for experience in load_experiences()["experiences"]:
+        encoded = json.dumps(experience, ensure_ascii=False, sort_keys=True)
+        searchable = " ".join([
+            experience["title"], experience["company"], experience["position"],
+            experience["category"], " ".join(experience["summary"]),
+            " ".join(question["question"] for question in experience["questions"]),
+        ])
+        db.execute(
+            """INSERT INTO interview_experiences(id, company, category, date, title, data, search_text)
+               VALUES (?,?,?,?,?,?,?)
+               ON CONFLICT(id) DO UPDATE SET
+                 company=excluded.company, category=excluded.category, date=excluded.date,
+                 title=excluded.title, data=excluded.data, search_text=excluded.search_text""",
+            (experience["id"], experience["company"], experience["category"], experience["date"],
+             experience["title"], encoded, searchable),
         )
 
 
@@ -117,6 +147,60 @@ def browse(db, query="", category="", limit=100):
     return items[:max(1, min(limit, 100))]
 
 
+def question_item(experience, question):
+    return {
+        "question": question["question"],
+        "tags": [experience["category"], experience["company"], experience["position"], question["tag"]],
+        "category": "真实面经",
+        "role": experience["position"],
+        "answer": " ".join(question["answers"]),
+        "followups": [],
+    }
+
+
+def rank_experiences(experiences, query="", context="", limit=100):
+    query = str(query or "").strip()
+    ranked = []
+    for experience in experiences:
+        matches = []
+        for question in experience["questions"]:
+            value = score(question_item(experience, question), query, context)
+            if value >= 3.5:
+                matches.append((value, question))
+        matches.sort(key=lambda pair: (-pair[0], pair[1]["question"]))
+        best = matches[0][0] if matches else 0
+        if not query or best:
+            ranked.append((best, {
+                **{key: value for key, value in experience.items() if key != "questions"},
+                "questions": experience["questions"] if not query else [question for _, question in matches[:3]],
+            }))
+    ranked.sort(key=lambda pair: (-pair[0], pair[1]["date"], pair[1]["title"]))
+    if query and ranked:
+        floor = max(0.1, ranked[0][0] * 0.5)
+        ranked = [pair for pair in ranked if pair[0] >= floor]
+    return [experience for _, experience in ranked[:max(1, min(limit, 100))]]
+
+
+def browse_experiences(db, query="", category="", limit=100):
+    category = str(category or "").strip()
+    experiences = []
+    for row in db.execute("SELECT * FROM interview_experiences ORDER BY date DESC, title"):
+        experience = decode(row)
+        if not category or experience["category"] == category:
+            experiences.append(experience)
+    return rank_experiences(experiences, query, limit=limit)
+
+
+def search_experiences(db, query, context="", limit=3):
+    query = str(query or "").strip()
+    if not query or "自我介绍" in query or re.fullmatch(
+        r"(?:请)?(?:详细|展开)(?:说|讲)(?:一下|说|讲)?[。！!？?]?", query
+    ) or re.fullmatch(r"继续[。！!？?]?", query):
+        return []
+    experiences = [decode(row) for row in db.execute("SELECT * FROM interview_experiences")]
+    return rank_experiences(experiences, query, context, limit=limit)
+
+
 def summary(db):
     rows = db.execute(
         "SELECT category, COUNT(*) AS total FROM interview_bank GROUP BY category ORDER BY category"
@@ -124,5 +208,23 @@ def summary(db):
     return {
         "total": sum(row["total"] for row in rows),
         "categories": [row["category"] for row in rows],
+    }
+
+
+def experience_summary(db):
+    rows = db.execute(
+        "SELECT category, COUNT(*) AS total FROM interview_experiences GROUP BY category ORDER BY category"
+    ).fetchall()
+    companies = [row["company"] for row in db.execute(
+        "SELECT DISTINCT company FROM interview_experiences ORDER BY company"
+    )]
+    return {
+        "total": sum(row["total"] for row in rows),
+        "questions": sum(
+            len(json.loads(row["data"])["questions"])
+            for row in db.execute("SELECT data FROM interview_experiences")
+        ),
+        "categories": [row["category"] for row in rows],
+        "companies": companies,
     }
 

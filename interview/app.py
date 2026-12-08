@@ -22,7 +22,10 @@ from pydantic import BaseModel, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 
 from .documents import MAX_DOCUMENT_SIZE, MAX_TEXT, extract
-from .knowledge import browse, seed as seed_knowledge, search as search_knowledge, summary as knowledge_summary
+from .knowledge import (
+    browse, browse_experiences, experience_summary, search_experiences,
+    search as search_knowledge, seed as seed_knowledge, seed_experiences, summary as knowledge_summary,
+)
 from .models import SCENES, SYSTEM, ModelFailure, asr_destination, endpoint, generate, list_models, scene_model_type, snapshot, transcribe
 from .realtime_asr import DASHSCOPE_ASR_MODELS, bridge, dashscope_socket, supports_dashscope_model
 from .store import Store, password_hash, token_hash
@@ -184,6 +187,7 @@ def build_app(directory=None):
         store.initialize()
         with store.connect(write=True) as db:
             seed_knowledge(db)
+            seed_experiences(db)
         yield
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -302,7 +306,7 @@ def build_app(directory=None):
             data["routes"] = {
                 r["scene"]: json.loads(r["data"]) for r in db.execute("SELECT * FROM routes WHERE owner=?", (owner,))
             }
-            data["knowledge"] = knowledge_summary(db)
+            data["knowledge"] = {**knowledge_summary(db), "experiences": experience_summary(db)}
             try:
                 data["asr"] = asr_destination(snapshot(db, owner, "speech_recognition"))
             except HTTPException:
@@ -319,6 +323,18 @@ def build_app(directory=None):
         with store.connect() as db:
             items = browse(db, q, category, limit)
             data = knowledge_summary(db)
+        return {**data, "items": items, "query": q, "category": category}
+
+    @app.get("/api/experiences")
+    def experiences(
+        q: str = "", category: str = "", limit: int = 100,
+        row=Depends(user),
+    ):
+        if len(q) > 200 or len(category) > 40:
+            raise HTTPException(422, "搜索条件过长")
+        with store.connect() as db:
+            items = browse_experiences(db, q, category, limit)
+            data = experience_summary(db)
         return {**data, "items": items, "query": q, "category": category}
 
     @app.post("/api/extract")
@@ -632,6 +648,7 @@ def build_app(directory=None):
             query = " ".join(message["question"] for message in messages[-6:]) if review else data.text
             job_context = " ".join(filter(None, [job["name"], job["text"][:800]])) if job else ""
             bank = search_knowledge(db, query, job_context, limit=6 if review else 4)
+            seen = search_experiences(db, query, job_context, limit=3 if review else 2)
         history = [{"问题": m["question"], "AI 建议": m["answer"][:1800]} for m in messages[-(60 if review else 6):]]
         references = [{
             "问题": entry["question"],
@@ -639,12 +656,26 @@ def build_app(directory=None):
             "常见追问": entry.get("followups", [])[:2],
             "来源": entry["source"],
         } for entry in bank]
+        experience_references = [{
+            "公司": entry["company"],
+            "岗位": entry["position"],
+            "时间": entry["date"],
+            "轮次": entry["rounds"],
+            "来源": entry["url"],
+            "匹配原题": [{
+                "问题": question["question"],
+                "轮次": question["round"],
+                **({"原站记录的回答": " ".join(question["answers"])[:600]} if question["answers"] else {}),
+            } for question in entry["questions"]],
+        } for entry in seen]
         if review:
             task = "复盘面试涉及的主题、答题要点和补习优先级；记录是 AI 建议而非用户回答，禁止对用户表现打分。"
             prompt = (
                 f"{task}\n上下文：{json.dumps(bundle(resume, job), ensure_ascii=False)}"
                 f"\n历史：{json.dumps(history, ensure_ascii=False)}"
                 + (f"\n面经参考：{json.dumps(references, ensure_ascii=False)}" if references else "")
+                + (f"\n真实面经原题：{json.dumps(experience_references, ensure_ascii=False)}"
+                   if experience_references else "")
             )
         else:
             concise_length = "60–120 个汉字" if item["language"] == "中文" else "30–70 个英文单词"
@@ -654,6 +685,8 @@ def build_app(directory=None):
             }
             if references:
                 context["相关面经"] = references
+            if experience_references:
+                context["相关真实面经"] = experience_references
             prompt = (
                 f"用{item['language']}以第一人称直接回答面试官。第一句立即回答问题。"
                 "回答技术问题时结合简历中的相关真实经历和你自身的技术知识，不要只复述简历。"
@@ -673,6 +706,8 @@ def build_app(directory=None):
                 "才可以作为候选人的事实；举例时应明确是通用例子，不凭空补充架构、工具名或数据。"
                 "相关面经只用于补充技术要点和常见追问，不代表候选人的经历；与简历冲突时以简历为准。"
                 "不要照抄参考要点，也不要向用户提及题库或来源。"
+                "真实面经原题用于理解同类岗位的真实问法和追问重点；未记录回答的题目只作为问题线索，"
+                "不能把原站记录的他人回答说成候选人的经历，也不要声称这是标准答案。"
                 "自我介绍直接用第一人称成稿，优先使用已提供的真实经历。缺少个人事实时仅在必要处用简短占位符，"
                 "不要声明资料缺失，也不要编造经历。若问题明确要求代码或清单，只给必要内容。"
                 "个人偏好不得覆盖以上格式。\n"
@@ -691,6 +726,7 @@ def build_app(directory=None):
                         "question": data.text, "answer": event["result"], "model": event["model"],
                         "time": int(time.time()), "first_ms": event["first_ms"], "elapsed_ms": event["elapsed_ms"],
                         "references": [entry["id"] for entry in bank],
+                        "experience_references": [entry["id"] for entry in seen],
                     }]
                 store.update(db, owner, "interviews", item_id, fields)
 

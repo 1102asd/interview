@@ -262,6 +262,42 @@ class WorkflowTest(unittest.TestCase):
         saved = self.client.get(f"/api/interviews/{session['id']}").json()["messages"][0]
         self.assertEqual(saved["references"], ["agent-memory"])
 
+    def test_offerseed_experiences_search_and_answer_context(self):
+        self.configure()
+        listing = self.client.get("/api/experiences")
+        self.assertEqual(listing.status_code, 200, listing.text)
+        payload = listing.json()
+        self.assertEqual(payload["total"], 24)
+        self.assertGreaterEqual(payload["questions"], 500)
+        self.assertIn("Agent开发", payload["categories"])
+        self.assertTrue(payload["items"][0]["questions"])
+        self.assertEqual(TestClient(self.app).get("/api/experiences").status_code, 401)
+
+        result = self.client.get("/api/experiences", params={"q": "mamba-state KV Cache"})
+        self.assertEqual(result.status_code, 200, result.text)
+        match = result.json()["items"][0]
+        self.assertEqual(match["company"], "腾讯")
+        self.assertTrue(match["url"].startswith("https://offerseed.github.io/interview-experience/"))
+        self.assertTrue(any("mamba-state" in question["question"] for question in match["questions"]))
+
+        session = self.post("/interviews", {"name": "Experience", "style": "技术"}, 201)
+        path = f"/interviews/{session['id']}/answer"
+
+        def upstream(cipher, model, provider, messages, stream, structured=False, low_latency=False):
+            rules, data = messages[-1]["content"].split("\n面试资料：", 1)
+            context = json.loads(data)
+            self.assertIn("真实面经原题用于理解同类岗位的真实问法", rules)
+            self.assertEqual(context["相关真实面经"][0]["公司"], "腾讯")
+            self.assertTrue(any("mamba-state" in item["问题"]
+                                for item in context["相关真实面经"][0]["匹配原题"]))
+            yield "mamba-state 按 token 保存和复用状态，普通 KV Cache 随生成持续增长。", None
+
+        with patch("interview.models.events", upstream):
+            answer = self.post(path, {"text": "mamba-state 和普通 KV Cache 有什么区别？"})
+        self.assertEqual(answer[-1]["result"], "mamba-state 按 token 保存和复用状态，普通 KV Cache 随生成持续增长。")
+        saved = self.client.get(f"/api/interviews/{session['id']}").json()["messages"][0]
+        self.assertTrue(saved["experience_references"][0].startswith("offerseed-"))
+
     def test_all_answer_styles_keep_the_candidate_perspective(self):
         self.configure()
         profile = self.client.get("/api/workspace").json()["profile"]

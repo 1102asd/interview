@@ -1,0 +1,4420 @@
+{
+  "meta": {
+    "source": "https://offerseed.github.io/interview-experience",
+    "repository": "https://github.com/offerseed/interview-experience",
+    "collected": "2026-12-08",
+    "note": "保留原面经标题、公司、岗位、轮次、问题、原站记录的回答和总结；原站未记录的回答不补写。"
+  },
+  "experiences": [
+    {
+      "id": "offerseed-5334e18559",
+      "company": "字节跳动",
+      "title": "字节跳动 Agentkit AI Agent 研发 27 秋招面经",
+      "position": "AI Agent 研发工程师",
+      "rounds": "1轮技术面",
+      "result": "—",
+      "date": "2026-09",
+      "category": "Agent开发",
+      "url": "https://offerseed.github.io/interview-experience/by-company/bytedance/agent-dev/bytedance-agentkit-agent-engineer-27autumn.html",
+      "page_title": "字节跳动Agentkit-AI-Agent研发工程师-27秋招面经",
+      "meta": {
+        "公司": "字节跳动",
+        "岗位": "AI Agent 研发工程师 - AI 算力基础设施",
+        "轮次": "1轮技术面",
+        "结果": "—",
+        "日期": "2026-09"
+      },
+      "summary": [
+        "这一轮对 Agent 方向的考察比较成体系，不是简单问「用没用过 LangChain」，而是沿着 Agent Loop → Runtime → Harness → Framework → Memory → Tool/Protocol → Sandbox 一路追问",
+        "准备 Agent Infra / Agent Runtime / AI 基础设施岗位，除了传统后端八股，建议把 Agent 完整运行链路真正串起来理解",
+        "MySQL 重点复习事务隔离级别、索引分类、唯一索引与 NULL、联合索引及影响索引使用的常见查询写法",
+        "LRU 除了写出来，还需要解释数据结构的分工、时间复杂度、最近使用顺序、淘汰逻辑和已有 key 的更新处理"
+      ],
+      "questions": [
+        {
+          "question": "什么是 Agent Loop？",
+          "answers": [],
+          "tag": "基础",
+          "round": "技术面 — Agent Infra / Runtime（Agent 部分）"
+        },
+        {
+          "question": "构造一个 Agent Loop 主要需要哪些模块？",
+          "answers": [],
+          "tag": "核心",
+          "round": "技术面 — Agent Infra / Runtime（Agent 部分）"
+        },
+        {
+          "question": "Agent Harness 最重要需要解决的问题是什么？",
+          "answers": [],
+          "tag": "核心",
+          "round": "技术面 — Agent Infra / Runtime（Agent 部分）"
+        },
+        {
+          "question": "了解哪些 Agent 开发框架？",
+          "answers": [],
+          "tag": "基础",
+          "round": "技术面 — Agent Infra / Runtime（Agent 部分）"
+        },
+        {
+          "question": "LangChain 和 LangGraph 有什么区别和关联？",
+          "answers": [],
+          "tag": "基础",
+          "round": "技术面 — Agent Infra / Runtime（Agent 部分）"
+        },
+        {
+          "question": "使用 LangChain 构建 Agent 时主要有哪些模块？",
+          "answers": [],
+          "tag": "核心",
+          "round": "技术面 — Agent Infra / Runtime（Agent 部分）"
+        },
+        {
+          "question": "Agent Memory 通常如何分类？",
+          "answers": [],
+          "tag": "基础",
+          "round": "技术面 — Agent Infra / Runtime（Agent 部分）"
+        },
+        {
+          "question": "对 MCP 了解多少？",
+          "answers": [],
+          "tag": "基础",
+          "round": "技术面 — Agent Infra / Runtime（Agent 部分）"
+        },
+        {
+          "question": "MCP 主要解决什么问题？",
+          "answers": [],
+          "tag": "核心",
+          "round": "技术面 — Agent Infra / Runtime（Agent 部分）"
+        },
+        {
+          "question": "是否了解 Skill？",
+          "answers": [],
+          "tag": "基础",
+          "round": "技术面 — Agent Infra / Runtime（Agent 部分）"
+        },
+        {
+          "question": "对 E2B 了解多少？",
+          "answers": [],
+          "tag": "基础",
+          "round": "技术面 — Agent Infra / Runtime（Agent 部分）"
+        },
+        {
+          "question": "是否使用过 E2B SDK 或类似的 Sandbox 方案？",
+          "answers": [],
+          "tag": "核心",
+          "round": "技术面 — Agent Infra / Runtime（Agent 部分）"
+        },
+        {
+          "question": "平时主要使用 Golang 吗？",
+          "answers": [],
+          "tag": "基础",
+          "round": "技术面 — 后端基础"
+        },
+        {
+          "question": "是否使用过 MySQL、Redis 等数据库？",
+          "answers": [],
+          "tag": "基础",
+          "round": "技术面 — 后端基础"
+        },
+        {
+          "question": "MySQL 有哪四种事务隔离级别？",
+          "answers": [],
+          "tag": "基础",
+          "round": "技术面 — MySQL"
+        },
+        {
+          "question": "MySQL 从逻辑角度可以分为哪些索引类型？",
+          "answers": [],
+          "tag": "基础",
+          "round": "技术面 — MySQL"
+        },
+        {
+          "question": "除了主键索引，还使用过哪些索引？",
+          "answers": [],
+          "tag": "基础",
+          "round": "技术面 — MySQL"
+        },
+        {
+          "question": "唯一索引是否允许插入多个 NULL？",
+          "answers": [],
+          "tag": "基础",
+          "round": "技术面 — MySQL"
+        },
+        {
+          "question": "哪些场景会导致索引失效？",
+          "answers": [],
+          "tag": "核心",
+          "round": "技术面 — MySQL"
+        },
+        {
+          "question": "联合索引在哪些场景下会失效？",
+          "answers": [],
+          "tag": "核心",
+          "round": "技术面 — MySQL"
+        },
+        {
+          "question": "手撕 LRU Cache。",
+          "answers": [
+            "使用 HashMap + 双向链表。原文未附现场代码。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 手撕算法"
+        },
+        {
+          "question": "写完之后介绍一下整体解题思路。",
+          "answers": [
+            "讲解要点包括：为什么同时使用哈希表和双向链表；get / put 为什么能够做到 O(1)；如何维护最近使用顺序；容量满了以后淘汰哪个节点；更新已有 key 时应该怎么处理。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 手撕算法"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-957cae7ad2",
+      "company": "字节跳动",
+      "title": "字节跳动 中国区广告 搜广推算法 26秋招面经",
+      "position": "搜广推算法工程师",
+      "rounds": "3轮技术面",
+      "result": "—",
+      "date": "2025-09",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/bytedance/search-ads-rec/bytedance-china-ads-search-ads-rec-26autumn.html",
+      "page_title": "字节跳动搜广推算法-26秋招面经",
+      "meta": {
+        "公司": "字节跳动",
+        "团队": "抖音-中国区广告",
+        "岗位": "搜广推算法",
+        "轮次": "3轮技术面",
+        "结果": "—",
+        "日期": "2025-09"
+      },
+      "summary": [
+        "三轮面试整体考察 算法 + 机器学习 + 推荐系统 的深度和广度",
+        "一面侧重基础概念（梯度消失/爆炸、Dropout、交叉验证）和项目深挖，手撕部分以二分查找和概率题为主",
+        "二面开始深入模型实现（Encoder、交叉熵）和推荐系统指标分析，手撕涉及数组操作和概率题",
+        "三面主要是项目深挖 + 两道手撕算法题（数组调换、滑动窗口），对代码能力和优化思维要求较高",
+        "建议复习：Transformer 架构（尤其是 Encoder 部分）、排序算法与二分查找、概率论基础、推荐系统评估指标、多目标优化方法",
+        "手撕代码不仅要写对，还要能够分析时间复杂度和优化思路（如建堆 O(n)、滑动窗口 O(n) 等）",
+        "实习项目的细节和数据要非常熟悉，面试官会针对性地追问实现细节和指标表现"
+      ],
+      "questions": [
+        {
+          "question": "深挖实习的项目和多目标优化项目",
+          "answers": [
+            "面试官要求详细介绍实习期间的项目细节，以及多目标优化项目的实现方式和效果。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-16"
+        },
+        {
+          "question": "vLLM 部署大模型的时候有没有遇到什么问题？",
+          "answers": [
+            "考察大模型推理部署（vLLM）的实战经验，包括可能的性能瓶颈、显存管理、推理加速等问题。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-16"
+        },
+        {
+          "question": "梯度消失和梯度爆炸的改进措施",
+          "answers": [
+            "深度学习基础问题，涉及梯度消失/爆炸的原因及常见解决方案（如梯度裁剪、残差连接、合适的初始化、LayerNorm 等）。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-09-16"
+        },
+        {
+          "question": "五折交叉验证是怎么实现的？什么情况下需要五折交叉验证？",
+          "answers": [
+            "交叉验证的基本原理和适用场景，五折交叉验证将数据分为5份轮流作为验证集，适合数据量不太大的情况。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-09-16"
+        },
+        {
+          "question": "讲讲 Dropout 技术",
+          "answers": [
+            "面试官评价回答\"有点抽象\"，需要更加具体地解释 Dropout 的原理（随机失活）、在训练/推理时的行为差异、以及为什么能起到正则化作用。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-09-16"
+        },
+        {
+          "question": "多目标任务是怎么做优化改进的？（模型？数据？）",
+          "answers": [
+            "多任务学习的优化方向，可以从模型层面（共享/独立参数设计、损失加权、梯度调节）和数据层面（数据分布、样本平衡）等角度展开。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-16"
+        },
+        {
+          "question": "多了解前沿的技术，如 HSTU",
+          "answers": [
+            "考察对推荐系统前沿技术的了解，HSTU（Hierarchical Sequential Transduction Unit）是字节提出的序列推荐模型。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-09-16"
+        },
+        {
+          "question": "手撕 — 在排序数据中查找元素的第一个位置（LeetCode 34）及两种变种",
+          "answers": [
+            "二分查找变种：在排序数组中查找目标值的第一个出现位置。两种变种可能涉及查找最后一个位置、查找左右边界等。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-16"
+        },
+        {
+          "question": "手撕 — 甲乙轮流抛硬币，正面为 p，反面为 (1-p)，求甲胜利的概率",
+          "answers": [
+            "概率题：甲先抛，甲乙轮流抛硬币，正面即获胜。求甲最终获胜的概率。答案为 p / (1 - (1-p)(1-p))。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-16"
+        },
+        {
+          "question": "自我介绍（5min）",
+          "answers": [
+            "标准自我介绍环节。"
+          ],
+          "tag": "HR/开场",
+          "round": "二面 — 2025-09-18"
+        },
+        {
+          "question": "实习的项目（5min）",
+          "answers": [
+            "深挖实习项目经历。"
+          ],
+          "tag": "HR/开场",
+          "round": "二面 — 2025-09-18"
+        },
+        {
+          "question": "生成式推荐项目，为什么指标这么低？",
+          "answers": [
+            "考察对推荐系统评估指标的理解，以及对生成式推荐方法性能问题的分析和改进思路。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-09-18"
+        },
+        {
+          "question": "手撕 — 写一个 Encoder，以及每个步骤的时间复杂度",
+          "answers": [
+            "实现 Transformer 中的 Encoder 结构（包括 Multi-Head Attention、FFN、LayerNorm、残差连接等），并分析每一步的时间复杂度。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-09-18"
+        },
+        {
+          "question": "手撕 — 二分交叉熵",
+          "answers": [
+            "实现二分类交叉熵损失函数（Binary Cross Entropy Loss），注意数值稳定性。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-09-18"
+        },
+        {
+          "question": "手撕 — 一个数组拆成前后两部分，求前后两部分的最小方差和",
+          "answers": [
+            "前缀和/滑动窗口思路：遍历每个分割点，计算前后两部分的方差，取最小值。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-09-18"
+        },
+        {
+          "question": "手撕 — n 个样本中随机有放回地抽 n 个样本，问某个样本没有被抽到的概率",
+          "answers": [
+            "概率题：答案为 (1 - 1/n)^n，当 n → ∞ 时收敛到 1/e ≈ 0.368。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-09-18"
+        },
+        {
+          "question": "如果一个数组长度为 n，那么建堆的时间复杂度是多少？",
+          "answers": [
+            "建堆（Heapify）的时间复杂度为 O(n)，而非直觉上的 O(n log n)。因为堆的构建是自底向上进行的，大部分节点高度很低。"
+          ],
+          "tag": "基础",
+          "round": "二面 — 2025-09-18"
+        },
+        {
+          "question": "自我介绍",
+          "answers": [
+            "标准自我介绍环节。"
+          ],
+          "tag": "HR/开场",
+          "round": "三面 — 2025-09-29"
+        },
+        {
+          "question": "再介绍一下实习的项目",
+          "answers": [
+            "再次深挖实习项目经历。"
+          ],
+          "tag": "HR/开场",
+          "round": "三面 — 2025-09-29"
+        },
+        {
+          "question": "手撕 — 只允许调换一对数字，让整个数字最大",
+          "answers": [
+            "例如 4312 → 4321，52341 → 54321，51351 → 55311，62453 → 65423。暴力排序比较法 O(n log n)，最优解法用单调递增栈可做到 O(n)。"
+          ],
+          "tag": "核心",
+          "round": "三面 — 2025-09-29"
+        },
+        {
+          "question": "手撕 — 数组包含 1、2、3 三种元素，求包含这三种不同元素的子数组个数",
+          "answers": [
+            "例如 23122 中有 [2,3,1]、[2,3,1,2]、[2,3,1,2,2]、[3,1,2]、[3,1,2,2]。暴力法 O(n²)，最优解法用滑动窗口可做到 O(n)。"
+          ],
+          "tag": "核心",
+          "round": "三面 — 2025-09-29"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-2fc4fdd87d",
+      "company": "小红书",
+      "title": "小红书 搜广推算法 26秋招面经",
+      "position": "搜广推算法工程师",
+      "rounds": "1轮技术面",
+      "result": "—",
+      "date": "2026-09",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/xiaohongshu/search-ads-rec/xiaohongshu-search-ads-rec-26autumn.html",
+      "page_title": "小红书搜广推算法-26秋招面经",
+      "meta": {
+        "公司": "小红书",
+        "岗位": "搜广推算法",
+        "轮次": "1轮技术面",
+        "结果": "—",
+        "日期": "2026-09"
+      },
+      "summary": [
+        "这一轮面试时长约一小时，涵盖 推荐系统基础 + 多目标优化 + 生成式推荐 + 手撕算法",
+        "面试官从项目出发，沿着 多目标优化（MMoE/PLE）→ 指标（AUC/uAUC）→ 生成式推荐（CLIP/RQ-KMeans）→ 冷启动/长序列问题 逐层深入",
+        "对 MMoE 和 PLE 的结构差异、适用场景要理解清楚，并能解释为什么在某些数据集上 MMoE 可能优于 PLE",
+        "生成式推荐是小红书考察的重点，需要理解 CLIP 的语义空间、RQ-KMeans 的量化过程，以及冷启动、长序列等实际问题的处理方案",
+        "uAUC vs AUC 的区别和适用场景是推荐系统面试高频考点",
+        "手撕题虽然面试者用了 O(n²) 的回溯法，但最优解是滑动窗口 O(n)，建议熟练掌握滑动窗口技巧",
+        "面试末尾面试官询问「之前有个实习，为什么找这样一个实习」，需准备好实习动机的回答"
+      ],
+      "questions": [
+        {
+          "question": "展开项目介绍",
+          "answers": [
+            "面试开场，要求详细介绍项目经历，时长约一小时，包含多个项目的深挖讨论。"
+          ],
+          "tag": "HR/开场",
+          "round": "技术面 — 项目深挖 + 基础知识 + 手撕算法"
+        },
+        {
+          "question": "AUC、UAUC 是什么？",
+          "answers": [
+            "AUC（Area Under ROC Curve）衡量模型对正负样本的排序能力；UAUC（User-level AUC）是用户维度的 AUC 聚合指标，在推荐系统中更关注每个用户的排序效果。"
+          ],
+          "tag": "基础",
+          "round": "技术面 — 项目深挖 + 基础知识 + 手撕算法"
+        },
+        {
+          "question": "什么是过拟合？怎么解决过拟合？",
+          "answers": [
+            "过拟合指模型在训练集上表现好但在测试集上表现差。常见解决方法包括：增加数据、正则化（L1/L2）、Dropout、早停（Early Stopping）、数据增强等。"
+          ],
+          "tag": "基础",
+          "round": "技术面 — 项目深挖 + 基础知识 + 手撕算法"
+        },
+        {
+          "question": "Dropout 在训练阶段和推理阶段有什么不同？",
+          "answers": [
+            "训练阶段随机失活一部分神经元（通常概率 p=0.5）；推理阶段所有神经元都保留，但输出需要乘以 p（或训练时除以 (1-p) 以保持期望一致）。"
+          ],
+          "tag": "基础",
+          "round": "技术面 — 项目深挖 + 基础知识 + 手撕算法"
+        },
+        {
+          "question": "介绍一下这个项目，数据集哪来的？数据量多大？",
+          "answers": [
+            "考察多目标优化项目的完整理解，包括数据来源、规模、以及项目背景。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 多目标优化项目"
+        },
+        {
+          "question": "介绍一下 MMoE 和 PLE 的结构",
+          "answers": [
+            "MMoE（Multi-gate Mixture-of-Experts）通过多个 Expert 和门控机制共享底层表示；PLE（Progressive Layered Extraction）在 MMoE 基础上增加了任务专属的 Expert，实现了更清晰的任务分离。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 多目标优化项目"
+        },
+        {
+          "question": "为什么 MMoE 比 PLE 效果好？（面试者反馈：MMoE 在此数据集上效果更好）",
+          "answers": [
+            "面试者认为可能是由于结构更复杂导致 PLE 过拟合，在数据量不够大的情况下反而表现不如 MMoE。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 多目标优化项目"
+        },
+        {
+          "question": "什么是过拟合？怎么解决？",
+          "answers": [
+            "同上，过拟合的概念及常见解决方案。"
+          ],
+          "tag": "基础",
+          "round": "技术面 — 多目标优化项目"
+        },
+        {
+          "question": "为什么使用 uAUC 作为指标？讲讲 uAUC 和 AUC",
+          "answers": [
+            "uAUC 更关注每个用户的个性化排序效果，避免热门物品主导全局 AUC；在多目标推荐中更能反映模型对不同用户的公平性。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 多目标优化项目"
+        },
+        {
+          "question": "多目标任务是怎么做优化改进的？（模型？数据？）",
+          "answers": [
+            "模型层面：调整共享/专属参数比例、损失函数加权、梯度处理策略；数据层面：样本平衡、特征工程。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 多目标优化项目"
+        },
+        {
+          "question": "介绍一下生成式推荐",
+          "answers": [
+            "生成式推荐将推荐问题转化为生成问题，利用预训练模型（如 CLIP）的语义理解能力，通过量化（如 RQ-KMeans）将物品映射到离散 token 序列，实现端到端的推荐生成。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐项目"
+        },
+        {
+          "question": "为什么选取 CLIP 和 RQ-KMeans？",
+          "answers": [
+            "① CLIP：文本和图像在同一个语义空间中，可以统一处理多模态信息。② RQ-KMeans：实现简单，能将连续特征量化为离散 token，适合生成式模型输入。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐项目"
+        },
+        {
+          "question": "生成式的效果怎么样？有没有和其他方法做比较？",
+          "answers": [
+            "面试者提到效果不太好，指标较低，后续追问原因。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐项目"
+        },
+        {
+          "question": "做这个项目过程中遇到了什么问题或难题？怎么解决的？",
+          "answers": [
+            "考察项目过程中的实际问题解决能力和工程思维。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐项目"
+        },
+        {
+          "question": "未来有什么可以改进的方向？",
+          "answers": [
+            "考察对项目的深入思考和前瞻性。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐项目"
+        },
+        {
+          "question": "如果是一个新用户，历史点击序列为 0，应该怎么使用生成式推荐来给他做推荐？",
+          "answers": [
+            "冷启动问题：可以匹配相似用户，使用相似用户的历史行为作为特征来进行推荐。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐项目"
+        },
+        {
+          "question": "如果一个用户的历史行为非常长，应该怎么处理？",
+          "answers": [
+            "面试者提到了两种思路：使用类似 SIM（Similarity-based Interest Modeling）的结构对长序列建模；或者将长序列做分桶（bucketing）处理。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐项目"
+        },
+        {
+          "question": "手撕 — 有多少个连续子数组的乘积小于 k？",
+          "answers": [
+            "示例输入：{1, 2, 3, 4, 5}，k = 6 示例输出：6 面试者使用了回溯法实现，时间复杂度 O(n²) ；最优解法是滑动窗口，时间复杂度 O(n) 。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 手撕算法"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-89fe893c4e",
+      "company": "快手",
+      "title": "快手 搜广推算法 26秋招面经",
+      "position": "搜广推算法工程师",
+      "rounds": "1轮技术面",
+      "result": "—",
+      "date": "2025-09",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/kuaishou/search-ads-rec/kuaishou-search-ads-rec-26autumn.html",
+      "page_title": "快手搜广推算法-26秋招面经",
+      "meta": {
+        "公司": "快手",
+        "岗位": "搜广推算法",
+        "轮次": "1轮技术面",
+        "结果": "—",
+        "日期": "2025-09"
+      },
+      "summary": [
+        "这轮面试时长约半小时，节奏比较快，考察 推荐系统 + 深度学习 + 手撕算法",
+        "面试官对项目的深度和细节要求很高，不仅仅是\"做过\"而是要理解 为什么选择某个方案 以及 有没有验证过",
+        "面试官直接指出 RQ-VAE 坍塌问题，说明快手的面试官对生成式推荐的技术细节非常了解",
+        "DeepFM 已经被认为比较老旧，面试官直接说\"工业界很少用\"，需要了解现代推荐模型的演进（如 Wide & Deep → DeepFM → DCN → xDeepFM → DIN 等）",
+        "GradNorm 被评价为\"比较 trick\"，建议理解原理但不要作为主要优化手段来宣传",
+        "RQ-VAE 和 RQ-KMeans 已经成为搜广推面试的八股考点 ，需要深入理解两者的原理、区别、以及 RQ-VAE 坍塌的解决方案",
+        "手撕只考了两道经典题（全排列 + 合并区间），难度适中但考察代码规范",
+        "建议：把项目深度拉深 ，多问问在实习的同学做的工作细节，比如生成式推荐中 sid 生成的具体技巧和调优过程",
+        "可以多尝试不同的 sid 生成方式，比较 RQ-VAE、RQ-KMeans、分层聚类等方案的优劣"
+      ],
+      "questions": [
+        {
+          "question": "为什么导师不让实习？",
+          "answers": [
+            "开场问题，询问无法实习的原因，考察求职动机和实际情况。"
+          ],
+          "tag": "HR/开场",
+          "round": "技术面 — 项目深挖 + 基础知识 + 手撕算法"
+        },
+        {
+          "question": "热门、分类、高分三个任务是互斥的吗？有没有做过测试，看热门和高分之间的 gap？ （因为有些热门电影和高分电影有很大的重叠）",
+          "answers": [
+            "面试官质疑任务设计的合理性，考察对多目标/多任务推荐中任务之间关系的理解，以及是否做过实验验证任务间的重叠和差异。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 项目深挖 + 基础知识 + 手撕算法"
+        },
+        {
+          "question": "DeepFM 中的 FM 和人工特征交叉有什么区别？ DeepFM 在工业界很少用，因为特征交叉的数量太多了，应该怎么处理？",
+          "answers": [
+            "① FM（Factorization Machine）通过隐向量学习二阶特征交叉，自动发现特征组合；人工特征交叉需要手动设计，依赖领域知识。 ② DeepFM 等模型因为特征交叉产生的特征维度爆炸问题在工业界确实存在，通常通过特征选择、低维 embedding、正则化等方法处理。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 项目深挖 + 基础知识 + 手撕算法"
+        },
+        {
+          "question": "几个数据集的大小是多少？",
+          "answers": [
+            "考察对项目数据规模的了解程度。"
+          ],
+          "tag": "基础",
+          "round": "技术面 — 项目深挖 + 基础知识 + 手撕算法"
+        },
+        {
+          "question": "GradNorm 的原理是什么？ 工业界一般不这么用，因为这个 GradNorm 比较 trick",
+          "answers": [
+            "GradNorm 是一种多任务学习的动态损失加权方法，通过归一化各任务梯度的 L2 范数来自动调整损失权重，使各任务的学习速度保持平衡。但因其调参较多、稳定性差，工业界使用较少。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 项目深挖 + 基础知识 + 手撕算法"
+        },
+        {
+          "question": "为什么使用 RQ-KMeans？ 因为 RQ-VAE 会疯狂坍塌，坍塌现象很严重，所以只能使用 RQ-KMeans 来做。可以看看其他生成 sid 的方式。",
+          "answers": [
+            "RQ-VAE 在训练过程中容易出现坍塌（collapse）问题，即所有输入都被映射到少数几个 codebook 向量，失去了量化能力。 替代方案：第一层直接按照类别分类，之后再使用均衡 KMeans（balanced KMeans）进行进一步聚类。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 项目深挖 + 基础知识 + 手撕算法"
+        },
+        {
+          "question": "为什么使用 CLIP 来实现多模态？选择 CLIP 的原因？",
+          "answers": [
+            "CLIP 在图文语义空间对齐方面有优势，可以将文本和图像映射到同一空间，便于多模态表示学习和跨模态检索。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 项目深挖 + 基础知识 + 手撕算法"
+        },
+        {
+          "question": "手撕 — LeetCode 46. 全排列",
+          "answers": [
+            "给定数组 [1,2,3]，求所有全排列。共 3! = 6 种。典型回溯/DFS 题目。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 手撕算法"
+        },
+        {
+          "question": "手撕 — LeetCode 56. 合并区间",
+          "answers": [
+            "给定一组区间，合并所有重叠的区间。先按起点排序，然后遍历合并相邻重叠区间。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 手撕算法"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-407d843796",
+      "company": "美团",
+      "title": "美团 搜广推算法 26秋招面经",
+      "position": "搜广推算法工程师",
+      "rounds": "1轮技术面",
+      "result": "—",
+      "date": "2025-09",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/meituan/search-ads-rec/meituan-search-ads-rec-26autumn.html",
+      "page_title": "美团搜广推算法-26秋招面经",
+      "meta": {
+        "公司": "美团",
+        "岗位": "搜广推算法",
+        "轮次": "1轮技术面",
+        "结果": "—",
+        "日期": "2025-09"
+      },
+      "summary": [
+        "这轮面试时长约半小时，节奏紧凑，考察 多任务学习模型 + 推荐系统基础 + 手撕算法",
+        "面试围绕 PLE → MMoE → ESMM → DIN → 双塔模型 的推荐系统主线展开，覆盖了多目标、多任务、序列建模、召回等核心模块",
+        "PLE 和 MMoE 的结构差异、embedding 设计是多任务学习的面试高频考点，需要深入理解",
+        "ESMM 解决了多任务学习中的样本选择偏差问题，是推荐系统面试的经典模型",
+        "In-batch 负采样的偏差问题考察对训练技巧的深度理解，需要知道多种纠偏方案",
+        "手撕题考察 Top K 高频词，两种解法（排序 O(n log n) vs 堆 O(n log k)）都要掌握",
+        "实习项目的细节需要非常熟悉，面试官要求\"展开讲讲\"说明想了解深度"
+      ],
+      "questions": [
+        {
+          "question": "讲讲 PLE 的结构",
+          "answers": [
+            "PLE（Progressive Layered Extraction）是多任务学习模型，在 MMoE 基础上进一步区分共享 Expert 和任务专属 Expert，通过逐层提取的方式实现更清晰的任务分离。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 多目标模型 + 推荐系统基础 + 手撕算法"
+        },
+        {
+          "question": "MMoE 的 embedding 层怎么设计的？",
+          "answers": [
+            "考察 MMoE 中 embedding 层的具体实现方式，包括输入特征的 embedding 策略、是否共享 embedding、以及 embedding 维度的设计考量。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 多目标模型 + 推荐系统基础 + 手撕算法"
+        },
+        {
+          "question": "有没有多跳的任务？讲讲 ESMM",
+          "answers": [
+            "ESMM（Entire Space Multi-Task Model）是一种多任务学习框架，通过两个塔分别预测 CTR（点击率）和 CVR（转化率），最终得到 CTCVR = CTR × CVR，解决了 CVR 训练中的样本选择偏差问题。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 多目标模型 + 推荐系统基础 + 手撕算法"
+        },
+        {
+          "question": "模型里面有没有加上序列数据？讲讲 DIN？",
+          "answers": [
+            "DIN（Deep Interest Network）通过 Attention 机制对用户历史行为序列进行加权聚合，捕捉用户与当前候选广告之间的兴趣相关性。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 多目标模型 + 推荐系统基础 + 手撕算法"
+        },
+        {
+          "question": "DIN 和 Attention 有什么区别？",
+          "answers": [
+            "DIN 中的 Attention 是 Attention 机制在推荐系统中的具体应用。DIN 的 Attention 用于计算用户历史行为与当前候选广告的相关性权重，而通用 Attention 是一种更广泛的计算权重机制。"
+          ],
+          "tag": "基础",
+          "round": "技术面 — 多目标模型 + 推荐系统基础 + 手撕算法"
+        },
+        {
+          "question": "讲讲并联双塔模型怎么实现的？",
+          "answers": [
+            "并联双塔模型将用户侧和物品侧分别通过独立的深度网络（塔）编码为向量，然后通过内积或余弦相似度计算匹配分数。在召回阶段效率高，因为物品侧向量可以预计算。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 多目标模型 + 推荐系统基础 + 手撕算法"
+        },
+        {
+          "question": "展开讲讲实习的任务是做什么",
+          "answers": [
+            "深挖实习项目经历，考察对实际业务的理解和动手能力。"
+          ],
+          "tag": "HR/开场",
+          "round": "技术面 — 多目标模型 + 推荐系统基础 + 手撕算法"
+        },
+        {
+          "question": "In-batch 负采样会样本偏差，怎么纠偏？",
+          "answers": [
+            "In-batch 负采样的偏差来源于 batch 内正样本对共享相同负样本，导致负样本分布不均匀。纠偏方法包括：1）增大 batch size；2）使用重要采样加权（importance weighting）；3）引入全局负样本队列（如 MoCo）；4）使用对抗训练或温度系数调节。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 多目标模型 + 推荐系统基础 + 手撕算法"
+        },
+        {
+          "question": "手撕 — 输入前 k 个高频词，次数一样的按照字典序返回",
+          "answers": [
+            "示例输入： [\"i\",\"love\",\"meituan\",\"i\",\"love\",\"coding\"] 示例输出： [\"i\",\"love\",\"coding\"] （k=3） 方法一：用 HashMap 统计词频，再排序，时间复杂度 O(n log n) 。 方法二：用最小堆（大小为 k），维护 top-k 高频词，再对堆中元素按字典序排序，时间复杂度 O(n log k) 。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 手撕算法"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-5f1770f515",
+      "company": "华为",
+      "title": "华为 搜广推算法 26秋招面经",
+      "position": "搜广推算法工程师（终端BG）",
+      "rounds": "3轮技术面",
+      "result": "—",
+      "date": "2025-09",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/huawei/search-ads-rec/huawei-search-ads-rec-26autumn.html",
+      "page_title": "华为搜广推算法-26秋招面经",
+      "meta": {
+        "公司": "华为",
+        "部门": "终端BG 云",
+        "岗位": "搜广推算法",
+        "轮次": "3轮技术面（一面 + 二面 + 主管面）",
+        "结果": "—",
+        "日期": "2025-09"
+      },
+      "summary": [
+        "华为一天面完 三面 （一面 50min + 二面 60min + 主管面 30min），节奏快、强度大",
+        "一面 ：简历深挖为主（每个项目细节都问），配合一道手撕（下一个排列）和机试题回顾",
+        "二面 ：三道连续手撕（反转链表、反转链表 II、最长公共子序列），然后简历追问 + 八股（Adam、BN/LN）+ 推理优化",
+        "主管面 ：偏重技术视野和大局观（大模型在搜推的未来、多目标融合、FAISS 局限性），兼有 HR 软技能问题",
+        "华为对 算法基础 要求很高，手撕三道题 + 八股说明基础功要扎实",
+        "主管面对 大模型 + 搜推结合 很感兴趣，建议提前思考大模型在推荐系统中的实际应用场景",
+        "面试官建议「缺乏实战经验」，建议尽早积累实习和项目实战",
+        "BN vs LN 是深度学习面试的经典对比考点，需要深入理解两者的适用场景和差异",
+        "华为线下面试，注意着装得体、提前了解华为终端 BG 的业务方向"
+      ],
+      "questions": [
+        {
+          "question": "围绕简历来问，每个项目的细节都会详细问，为什么这么做，以及做了什么改进优化",
+          "answers": [
+            "简历深挖环节，面试官对每个项目都进行了详细追问，关注项目选型理由、实现细节、以及改进优化的过程。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-26（50min）"
+        },
+        {
+          "question": "有没有什么大模型的经历？",
+          "answers": [
+            "考察是否有大模型相关的项目或实践经验。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-09-26（50min）"
+        },
+        {
+          "question": "回顾了机试题",
+          "answers": [
+            "回顾之前的在线机考（笔试）题目。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-09-26（50min）"
+        },
+        {
+          "question": "手撕 — LeetCode 31. 下一个排列",
+          "answers": [
+            "给定一个整数数组，找出其下一个字典序排列。例如 [1,2,3] → [1,3,2]。需要原地修改数组。核心思路：从右往左找第一个逆序对，交换后对右侧排序。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-26（50min）"
+        },
+        {
+          "question": "简单问了简历，然后手写三道题",
+          "answers": [
+            "快速过完简历后，连续三道手撕算法题。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-09-26（60min）"
+        },
+        {
+          "question": "手撕 — LeetCode 206. 反转链表",
+          "answers": [
+            "经典链表题目，反转单链表的迭代法（三指针 prev/curr/next）和递归法。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-09-26（60min）"
+        },
+        {
+          "question": "手撕 — LeetCode 92. 反转链表 II",
+          "answers": [
+            "反转单链表中从位置 left 到 right 的区间。需要先找到左右边界的前驱节点，再对区间内链表进行反转。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-09-26（60min）"
+        },
+        {
+          "question": "手撕 — LeetCode 1143. 最长公共子序列",
+          "answers": [
+            "经典 DP 题目，求两个字符串的最长公共子序列（LCS）。二维 DP：dp[i][j] 表示 text1[0:i] 和 text2[0:j] 的 LCS 长度。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-09-26（60min）"
+        },
+        {
+          "question": "写完后看时间还有多，就又展开问了些简历问题 + 简单八股",
+          "answers": [
+            "算法题完成后剩余时间，面试官继续追问简历细节和基础知识。"
+          ],
+          "tag": "基础",
+          "round": "二面 — 2025-09-26（60min）"
+        },
+        {
+          "question": "有没有实际对于部署、推理方面的优化？",
+          "answers": [
+            "考察模型部署和推理优化的实战经验，如模型量化、蒸馏、剪枝、ONNX 导出、TensorRT 加速等。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-09-26（60min）"
+        },
+        {
+          "question": "八股 — 讲讲 Adam",
+          "answers": [
+            "Adam 优化器结合了动量（Momentum）和 RMSProp 的思想，使用一阶矩估计和二阶矩估计来动态调整学习率。公式：m_t = β1·m_{t-1} + (1-β1)·g_t，v_t = β2·v_{t-1} + (1-β2)·g_t²，参数更新使用偏差修正后的值。"
+          ],
+          "tag": "基础",
+          "round": "二面 — 2025-09-26（60min）"
+        },
+        {
+          "question": "八股 — 讲讲 BN 和 LN",
+          "answers": [
+            "BN（Batch Normalization） ：对每个特征维度在 batch 维度上进行归一化，使用 batch 的均值和方差。适合 CNN，训练时用 batch 统计量，推理时用移动平均。 LN（Layer Normalization） ：对每个样本的所有特征维度进行归一化，使用单个样本的均值和方差。适合 RNN/Transformer，不受 batch size 影响，训练和推理行为一致。"
+          ],
+          "tag": "基础",
+          "round": "二面 — 2025-09-26（60min）"
+        },
+        {
+          "question": "反问：相关业务",
+          "answers": [
+            "面试者向面试官了解华为终端 BG 云的具体业务方向。"
+          ],
+          "tag": "反问",
+          "round": "二面 — 2025-09-26（60min）"
+        },
+        {
+          "question": "怎么看待大模型在搜推领域的未来？",
+          "answers": [
+            "考察对大模型在推荐/搜索领域应用前景的思考，如大模型做召回、排序、重排、生成式推荐等方向。"
+          ],
+          "tag": "核心",
+          "round": "主管面 — 2025-09-26（30min）"
+        },
+        {
+          "question": "有没有了解实际应用的场景？",
+          "answers": [
+            "考察对大模型在实际推荐系统中落地应用的了解。"
+          ],
+          "tag": "基础",
+          "round": "主管面 — 2025-09-26（30min）"
+        },
+        {
+          "question": "对于多目标任务的跷跷板现象，是怎么解决优化的？",
+          "answers": [
+            "同上，跷跷板现象指多任务学习中优化一个任务会损害另一个任务。解决方法包括动态损失加权、梯度手术、更好的共享结构设计等。"
+          ],
+          "tag": "核心",
+          "round": "主管面 — 2025-09-26（30min）"
+        },
+        {
+          "question": "多目标是怎么做融合的？",
+          "answers": [
+            "多目标融合方法：加权求和、动态权重（如 GradNorm、Uncertainty Weighting）、注意力融合、PLE/CGC 结构、ESMM 级联等。"
+          ],
+          "tag": "核心",
+          "round": "主管面 — 2025-09-26（30min）"
+        },
+        {
+          "question": "会不会出现 FAISS 检索到不相关的内容，从而带偏了大模型？",
+          "answers": [
+            "考察对向量检索局限性的理解。FAISS 作为近似最近邻检索，可能返回噪声或不相关结果。需要结合精排模型过滤、多路召回融合、重排等环节来保证最终推荐质量。"
+          ],
+          "tag": "核心",
+          "round": "主管面 — 2025-09-26（30min）"
+        },
+        {
+          "question": "还问了兴趣爱好是什么，怎么缓解压力，对于华为文化是怎么看待的",
+          "answers": [
+            "主管面中的软技能考察，了解个人性格和对企业文化的认同度。"
+          ],
+          "tag": "HR/开场",
+          "round": "主管面 — 2025-09-26（30min）"
+        },
+        {
+          "question": "反问：有没有什么建议",
+          "answers": [
+            "面试者得到的建议是缺乏实战经验。"
+          ],
+          "tag": "反问",
+          "round": "主管面 — 2025-09-26（30min）"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-256bff0016",
+      "company": "网易",
+      "title": "网易 搜广推算法 26秋招面经",
+      "position": "搜广推算法工程师",
+      "rounds": "1轮技术面",
+      "result": "—",
+      "date": "2025-09",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/netease/search-ads-rec/netease-search-ads-rec-26autumn.html",
+      "page_title": "网易搜广推算法-26秋招面经",
+      "meta": {
+        "公司": "网易",
+        "岗位": "搜广推算法",
+        "轮次": "1轮技术面",
+        "结果": "—",
+        "日期": "2025-09"
+      },
+      "summary": [
+        "网易一面时长约半小时，考察 生成式推荐 + 多目标模型 + 深度学习基础",
+        "面试官对 RQ-VAE 的坍塌问题 非常了解，是重点考察方向，需要深入理解原因和解决方案",
+        "RQ-VAE 和 RQ-KMeans 的区别、适用场景是搜广推面试的常见考点",
+        "PLE 的结构细节 （输入输出、共享/独有网络）被详细追问，需要理解到实现层面",
+        "跷跷板现象 的原因和解决方案是多目标面试的核心考点",
+        "DIN 和传统 Attention 的区别考察对模型细节的理解深度，不能只背定义",
+        "In-batch 负采样的有效性原理考察对训练技巧的深度理解",
+        "深度学习基础（过拟合、数据规模）穿插其中，注意平衡深度和广度",
+        "建议重点复习：RQ-VAE/RQ-KMeans、PLE/MMoE、多目标优化、DIN/Attention、负采样策略"
+      ],
+      "questions": [
+        {
+          "question": "讲讲生成式推荐的项目，数据集有多大",
+          "answers": [
+            "深挖生成式推荐项目，考察项目实现细节和数据规模。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐 + 多目标模型 + 深度学习基础"
+        },
+        {
+          "question": "RQ-VAE 和 RQ-KMeans 分别是什么？",
+          "answers": [
+            "RQ-VAE （Residual Quantization VAE）：通过多层残差量化将连续向量逐层量化为离散 token，每层使用独立的 codebook，训练时最小化重构损失和 commitment loss。 RQ-KMeans**：使用多层 K-Means 聚类实现残差量化，避免 VAE 的坍塌问题，训练更稳定。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐 + 多目标模型 + 深度学习基础"
+        },
+        {
+          "question": "为什么 RQ-VAE 会有码本坍塌现象？",
+          "answers": [
+            "RQ-VAE 在训练过程中容易出现码本坍塌（codebook collapse），即部分 codebook 向量很少被使用，甚至完全不使用。原因包括：1）梯度更新不均匀，某些 codebook 的梯度被其他 codebook\"抢走\"；2）学习率设置不当导致部分 codebook 更新滞后；3）数据分布不平衡导致某些量化层形同虚设。解决方向包括 EMA 更新、reset 机制、更好的初始化等。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐 + 多目标模型 + 深度学习基础"
+        },
+        {
+          "question": "这个项目在什么卡上面运行，运行了多久？",
+          "answers": [
+            "考察项目实验条件和资源使用情况。"
+          ],
+          "tag": "基础",
+          "round": "技术面 — 生成式推荐 + 多目标模型 + 深度学习基础"
+        },
+        {
+          "question": "微信视频号的数据集有多大？",
+          "answers": [
+            "考察对数据集规模的了解。"
+          ],
+          "tag": "基础",
+          "round": "技术面 — 生成式推荐 + 多目标模型 + 深度学习基础"
+        },
+        {
+          "question": "为什么会出现跷跷板现象？原因是什么？怎么解决？",
+          "answers": [
+            "跷跷板现象指多任务学习中优化一个任务时会损害另一个任务的性能。 原因 ：不同任务之间梯度方向存在冲突，共享参数无法同时满足所有任务的最优方向。 解决方法 ：1）动态损失加权（GradNorm、Uncertainty Weighting）；2）梯度手术（Gradient Surgery）；3）调整网络结构（PLE、CGC 分离共享和专属参数）；4）使用 ESMM 等级联结构避免直接冲突。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐 + 多目标模型 + 深度学习基础"
+        },
+        {
+          "question": "PLE 相比 MMoE 的变化是什么？",
+          "answers": [
+            "PLE（Progressive Layered Extraction）在 MMoE 基础上做了两个关键改进：1）Expert 分为共享 Expert 和任务专属 Expert 两类，不再是所有 Expert 被所有任务共享；2）引入了更清晰的逐层提取机制，任务专属门控分别作用于共享 Expert 和专属 Expert 的输出，再逐层融合。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐 + 多目标模型 + 深度学习基础"
+        },
+        {
+          "question": "PLE 的输入输出是什么？共享网络和独有网络的输入和输出是什么？",
+          "answers": [
+            "PLE 输入 ：原始特征经过 embedding 后的向量表示。 PLE 输出 ：每个任务的预测结果（如 CTR、CVR 等）。 共享网络 ：输入为 embedding 向量，输出为共享的语义表示，被所有任务的门控网络使用。 独有网络 ：输入也是 embedding 向量（或共享网络的输出），输出为该任务专属的特征表示，仅被对应任务使用。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐 + 多目标模型 + 深度学习基础"
+        },
+        {
+          "question": "过拟合现象是什么？怎么解决？",
+          "answers": [
+            "过拟合指模型在训练集上表现好但在测试集上表现差。解决方法：增加数据、正则化（L1/L2）、Dropout、早停（Early Stopping）、数据增强、简化模型结构等。"
+          ],
+          "tag": "基础",
+          "round": "技术面 — 生成式推荐 + 多目标模型 + 深度学习基础"
+        },
+        {
+          "question": "讲讲双塔模型的正负样本怎么选取的",
+          "answers": [
+            "双塔模型的正样本通常是用户有过正反馈的 item（点击、购买等）。负样本选取方式：1）全局随机采样（全局负采样）；2）In-batch 负采样（batch 内其他用户的正样本作为当前用户的负样本）；3）Hard negative 挖掘（选择模型容易误判的样本）。负样本的质量直接影响模型效果。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐 + 多目标模型 + 深度学习基础"
+        },
+        {
+          "question": "In-batch 负采样为什么有效？",
+          "answers": [
+            "In-batch 负采样在 batch 内将其他用户的正样本作为当前用户的负样本。其有效性来源于：1）当 batch size 足够大时，样本分布近似全局分布；2）引入了自然的数据增强（同一 batch 内多样化的负样本）；3）计算效率高，不需要维护全局负样本池。但需要注意样本偏差问题，可通过重要采样或增大 batch size 缓解。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐 + 多目标模型 + 深度学习基础"
+        },
+        {
+          "question": "讲讲 DIN。DIN 和传统的 target attention 有什么区别？",
+          "answers": [
+            "DIN （Deep Interest Network）：在推荐系统中，针对用户的历史行为序列，使用 Attention 机制计算每个历史行为与当前候选广告的相关性权重，加权聚合用户兴趣表示。 与传统 Attention 的区别 ：DIN 的 Attention 权重计算方式是用户 embedding 和候选广告 embedding 的点积（或内积），是特定场景下的 Attention 实现；而传统 Attention（如 Transformer 中的）通常使用 Query-Key-Value 的通用框架，可以建模更复杂的依赖关系。DIN 的 Attention 更简单直接，专门服务于推荐场景的兴趣捕捉。"
+          ],
+          "tag": "核心",
+          "round": "技术面 — 生成式推荐 + 多目标模型 + 深度学习基础"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-6ea906901d",
+      "company": "滴滴出行",
+      "title": "滴滴出行 搜广推算法 26秋招面经",
+      "position": "搜广推算法工程师",
+      "rounds": "3轮技术面",
+      "result": "—",
+      "date": "2025-10",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/didi/search-ads-rec/didi-search-ads-rec-26autumn.html",
+      "page_title": "滴滴出行搜广推算法-26秋招面经",
+      "meta": {
+        "公司": "滴滴出行",
+        "岗位": "搜广推算法",
+        "轮次": "3轮技术面",
+        "结果": "—",
+        "日期": "2025-10"
+      },
+      "summary": [
+        "滴滴 3 轮技术面 ，覆盖面极广，从多目标 → 推荐全链路 → 深度学习基础 → 机器学习 → 手撕算法",
+        "一面 ：项目深挖（多阶段、CLIP、语义 ID）+ 模型对比（扩散 vs 序列）+ 基础八股（LN/BN、ESMM、GradNorm、Dropout、SVM、交叉熵、AUC、随机森林、L1/L2、因果推理）+ 手撕 LIS 个数，约 20 个问题",
+        "二面 ：推荐系统主线（PLE、FiBiNET、特征工程、SSB、负采样、DIN、SIM、因果推理）+ 手撕编辑距离",
+        "三面（压力面） ：持续追问\"为什么不分开建模\"，考察多任务学习的本质理解；手撕 AUC",
+        "多目标面试必考：跷跷板现象、GradNorm、PLE 结构、ESMM、SSB，滴滴把这几个考点全覆盖了",
+        "深度学习基础（L1/L2、Dropout、BN/LN、交叉熵/KL、AUC）也很扎实地考了一遍",
+        "手撕算法需要准备 DP（编辑距离、LIS）、概率题、排序相关",
+        "压力面要保持冷静，深入理解问题本质（如多任务共享 vs 分开建模的 trade-off）",
+        "建议提前了解滴滴的业务场景（出价算法、交易页面推荐），面试官很关注业务理解"
+      ],
+      "questions": [
+        {
+          "question": "自我介绍",
+          "answers": [
+            "标准自我介绍环节。"
+          ],
+          "tag": "HR/开场",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "实习项目介绍。为什么要多阶段？一阶段不行吗？多阶段能够解决什么问题？",
+          "answers": [
+            "深挖实习项目，考察多阶段设计动机：逐步优化、降低训练难度、各阶段专注不同目标。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "SFT 的效果会不会比较好？",
+          "answers": [
+            "考察 SFT 在生成式推荐中的适用性。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "介绍一下 CLIP",
+          "answers": [
+            "CLIP 通过对比学习将图像和文本映射到同一语义空间，在推荐系统中用于多模态理解。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "为什么要生成语义 ID？为什么不直接用 emb？",
+          "answers": [
+            "语义 ID 将物品编码为离散 token 序列，天然适合序列生成模型，支持生成式推荐，更易压缩和检索。连续 embedding 不适合自回归生成。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "扩散模型和序列模型有什么区别？",
+          "answers": [
+            "扩散模型 ：逐步去噪生成数据，质量高但推理慢。 序列模型 （Transformer/GRU）：自回归逐个生成 token，速度快但有曝光偏差。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "介绍一下 LN 和 BN，两者的使用场景有什么不同？",
+          "answers": [
+            "LN ：对单个样本归一化，适合 RNN/Transformer，不受 batch size 影响。 BN ：对 batch 内特征归一化，适合 CNN，训练/推理行为不同。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "讲讲 ESMM 模型，提出的背景，损失函数的设计",
+          "answers": [
+            "ESMM 解决 CVR 训练的样本选择偏差（SSB）问题。同时建模 CTR 和 CVR，CTCVR = CTR × CVR，利用全空间曝光样本训练。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "损失函数中 CTR、CVR、CTCVR 哪个更重要？",
+          "answers": [
+            "取决于业务目标。CVR 较稀疏难优化，CTCVR 若目标是转化则最重要。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "讲讲怎么缓解跷跷板现象",
+          "answers": [
+            "动态损失加权（GradNorm/Uncertainty Weighting）、梯度手术、调整网络结构（PLE/CGC）、ESMM 级联。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "详细讲讲 GradNorm",
+          "answers": [
+            "GradNorm 监控各任务梯度 L2 范数来动态调整损失权重。梯度小（学习慢）的任务增大权重，反之减小，让各任务学习速度保持平衡。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "讲讲 Dropout 的作用",
+          "answers": [
+            "训练时随机失活神经元防止共适应，推理时全部保留并缩放输出，起到正则化防过拟合的作用。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "知道 SVM 吗？",
+          "answers": [
+            "SVM 是传统机器学习分类算法，通过最大间隔超平面分类，核函数处理非线性问题。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "讲讲交叉熵和 KL 散度",
+          "answers": [
+            "交叉熵 ：H(p,q) = -Σ p(x)log q(x)，分类任务标准损失。 KL 散度 ：D_KL(p||q) = Σ p(x)log(p(x)/q(x))。关系：H(p,q) = H(p) + D_KL(p||q)。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "AUC 的物理意义是什么？",
+          "answers": [
+            "随机抽取一个正样本和一个负样本，模型给正样本打更高分的概率。等价于模型对正负样本的排序能力。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "讲讲随机森林",
+          "answers": [
+            "集成学习方法，构建多棵决策树综合预测。通过 bagging 和特征随机性降低方差，防止过拟合。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "详细讲讲 L1 和 L2 正则化",
+          "answers": [
+            "L1 ：λ·Σ|w_i|，产生稀疏解，有特征选择作用。 L2 ：λ·Σw_i²，让权重变小但不为 0，防止过拟合。 L1 对异常值更鲁棒，L2 处处可导计算方便。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "知道因果推理吗？",
+          "answers": [
+            "因果推理研究变量间因果关系而非相关关系。在推荐系统中的应用：去偏、uplift modeling、因果嵌入。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "手撕 — 最长递增子序列的个数",
+          "answers": [
+            "例如 [1,3,5,4,7]，LIS 为 [1,3,5,7] 和 [1,3,4,7]，结果 2。 例如 [2,2,2,2,2]，结果 5。 DP：dp[i] 表示以 nums[i] 结尾的 LIS 长度，cnt[i] 表示个数。当 nums[j] < nums[i] 且 dp[j]+1 > dp[i] 时更新；相等则累加。O(n²)。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-10-17（1h）"
+        },
+        {
+          "question": "自我介绍",
+          "answers": [
+            "标准自我介绍环节。"
+          ],
+          "tag": "HR/开场",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "挑选一个项目介绍（多目标）",
+          "answers": [
+            "选择多目标优化项目进行详细介绍。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "讲讲 PLE 的结构",
+          "answers": [
+            "PLE 在 MMoE 基础上区分共享 Expert 和任务专属 Expert，逐层提取和融合特征。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "讲讲 FiBiNET 结构",
+          "answers": [
+            "FiBiNET 使用 SENet 学习特征重要性权重，再通过 Bilinear Interaction 层进行特征交叉，捕获高阶交互。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "特征层面，特征筛选、特征交叉、增加新特征，这三个哪个比较重要？",
+          "answers": [
+            "通常 特征交叉 > 增加新特征 > 特征筛选。好的特征交叉可自动发现隐藏交互关系。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "SSB 问题是什么？",
+          "answers": [
+            "SSB（Sample Selection Bias）：CVR 只在点击样本上训练，但推理时需对所有展示商品预估 CVR，导致分布不一致。ESMM 通过全空间建模解决。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "正负样本选取怎么选？",
+          "answers": [
+            "正样本：用户有正反馈的 item。负样本：全局随机采样、In-batch 负采样、Hard negative 挖掘、基于规则筛选。负样本质量直接影响模型效果。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "对于时长的信息来说有哪些手段（log、分桶）；log、分桶有什么区别？",
+          "answers": [
+            "Log 保留数值大小关系适合非线性模型；分桶将相似值合并降低噪声适合线性模型，但丢失精度。"
+          ],
+          "tag": "基础",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "精排阶段的一些结果，能不能用在召回阶段？比如曝光未点击的物品，在召回阶段可以怎么用？",
+          "answers": [
+            "可以。曝光未点击作为负信号用于：召回阶段负采样、构建用户负反馈序列、训练更准确的双塔模型（harder negative）、构建负向特征。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "从宏观上来说说推荐的流程",
+          "answers": [
+            "召回（百万→千级）→ 粗排（千→百级）→ 精排（百级排序）→ 重排（多样性/打散/业务规则）。"
+          ],
+          "tag": "基础",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "觉得召回重要吗？为什么重要",
+          "answers": [
+            "召回是推荐系统漏斗入口，决定精排候选集上限。遗漏感兴趣的 item 精排再强也无能为力，且直接影响系统延迟。"
+          ],
+          "tag": "基础",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "介绍一下 DIN。你觉得 DIN 中最重要的是什么？",
+          "answers": [
+            "DIN 通过 Attention 对用户历史行为加权聚合。最重要的是 Attention 机制——通过计算用户 embedding 和候选广告 embedding 的相关性动态加权，实现兴趣的\"激活\"而非简单平均池化。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "介绍一下 SIM",
+          "answers": [
+            "SIM（Search-based Interest Model）针对长序列，用搜索机制从长序列中找到与当前候选最相关的 k 个行为子序列再聚合，降低计算复杂度。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "是如何学习和实现 DIN、MMoE、PLE 这样的模型的？",
+          "answers": [
+            "考察模型学习方式：阅读论文、复现开源实现、在自己数据集上实验调优等。"
+          ],
+          "tag": "基础",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "了解因果推理吗？搜推中是怎么使用因果推理的？",
+          "answers": [
+            "因果推理在搜推中的应用：1）去偏消除选择偏差；2）因果嵌入；3）Uplift Modeling 预估 treatment 效应；4）反事实推理。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "手撕 — LeetCode 72. 编辑距离",
+          "answers": [
+            "经典 DP，计算将 word1 转 word2 的最少操作（插入/删除/替换）。二维 DP：dp[i][j] 表示 word1[0:i] 转 word2[0:j] 的最少操作。若字符相等则 dp[i][j]=dp[i-1][j-1]，否则 1+min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])。O(mn)。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-10-21（50min）"
+        },
+        {
+          "question": "为什么选择 MMoE？而不是每个目标单独使用一个模型来预估？ 如果每个任务单独一个模型，最终的 AUC 会提升，那是不是分开建模效果更好？",
+          "answers": [
+            "多任务共享底层表示的优势：1）参数效率——共享参数减少总参数量；2）数据效率——多任务数据联合训练，缓解单个任务数据不足；3）隐式数据增强——不同任务提供互补信号；4）泛化能力——共享层学到更通用的表征。 分开建模虽然单任务 AUC 可能更高，但：1）参数量大、推理成本高；2）缺乏任务间的知识迁移；3）无法利用任务间的关联信息。工业界通常用 MMoE/PLE 在效果和效率间做平衡。"
+          ],
+          "tag": "核心",
+          "round": "三面 — 2025-10-22（50min）压力面"
+        },
+        {
+          "question": "了解滴滴的业务吗？如果让你建模一个出价的算法，你对于特征构造有什么思路？详细讲讲整个流程",
+          "answers": [
+            "考察对滴滴业务的理解和实际建模能力。出价算法（ bidding ）需要构造特征：用户特征（历史行为、偏好）、物品特征（品类、价格、质量）、场景特征（时间、地点、上下文）、实时特征（当前供需）。流程：特征工程 → 模型预估（pCTR/pCVR）→ 出价策略（如 MPC 最优出价）→ 在线学习和迭代。"
+          ],
+          "tag": "核心",
+          "round": "三面 — 2025-10-22（50min）压力面"
+        },
+        {
+          "question": "手撕 AUC",
+          "answers": [
+            "手写 AUC 的计算逻辑：1）将所有样本按预测分数排序；2）遍历排序后的样本，统计正样本在负样本前面的对数（或等价地：rank_sum 方法，AUC = (sum_positive_ranks - n_pos*(n_pos+1)/2) / (n_pos * n_neg)）；3）时间复杂度 O(n log n)。"
+          ],
+          "tag": "核心",
+          "round": "三面 — 2025-10-22（50min）压力面"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-bccb6b2c77",
+      "company": "蔚来",
+      "title": "蔚来 训练Infra实习生 一面面经",
+      "position": "训练 Infra 实习生",
+      "rounds": "一面",
+      "result": "未通过",
+      "date": "2026-08",
+      "category": "AI-Infra",
+      "url": "https://offerseed.github.io/interview-experience/by-company/nio/ai-infra/nio-training-infra-intern-round1-2026-08-04.html",
+      "page_title": "蔚来 训练Infra实习生 一面面经",
+      "meta": {
+        "公司": "蔚来",
+        "岗位": "训练 Infra 实习生",
+        "轮次": "一面",
+        "结果": "未通过",
+        "日期": "2026-08"
+      },
+      "summary": [
+        "AI Infra 岗位会同时追问框架、算子、缓存、内存、通信、Profiling 和硬件差异，需要能把具体 Bug 从现象、定位过程讲到修复方案",
+        "有 vLLM/SGLang 迁移经验时，还应补充训练全链路、训练显存优化、存储调度和训练算子等知识",
+        "除了解释 GDN、GQA、Radix Attention 等概念，还要说明 KV 缓存、量化、调度元数据和端侧硬件约束对实现的影响",
+        "GQA 伪代码至少应明确 Query 头数、KV 头数、分组数、维度对齐和张量形状",
+        "面试官围绕项目经历持续追问，关注真实参与程度和问题定位过程"
+      ],
+      "questions": [
+        {
+          "question": "请先做一下自我介绍。",
+          "answers": [],
+          "tag": "开放题",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "为什么不读博士？",
+          "answers": [],
+          "tag": "开放题",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "本科和硕士都是主要研究什么？",
+          "answers": [],
+          "tag": "基础",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "在校或自学接触过哪些人工智能、大模型知识？",
+          "answers": [
+            "系统学习过机器学习、深度学习课程；近期重点自学 vLLM 相关技术，当前实习主要围绕 SGLang 展开，对框架实现和适配进行了深入研究。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "在XXX主要负责什么工作？框架层和算子层都有涉及吗？",
+          "answers": [
+            "主要负责芯片上的 vLLM、SGLang 迁移适配，框架层、算子层的开发和测试都参与过。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "开源框架已经完成基础适配，为什么公司还要重新做一版？",
+          "answers": [
+            "vLLM、SGLang 原生面向 NVIDIA CUDA 和 GPU 生态，不能直接运行在自研异构上。算子、通信原语和存储架构不同，需要重新适配；开源框架也没有针对架构、片上存储、多卡互联 All-to-All、张量计算单元做极致优化。PagedAttention 分离机制无法直接迁移，LM Cache 缓存方案需要重新调试和选型。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "流水线逻辑是否基本通用，只需要适配算子和通信模块？",
+          "answers": [
+            "整体理解基本正确，但缓存和内存管理模块也需要结合硬件单独改造，不能只替换算子与通信实现。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "具体落地过哪些改造、调试工作？",
+          "answers": [
+            "四类工作：1. 精度与性能测试，区分框架 Bug 和底层算子缺陷；2. 性能瓶颈定位，使用 Profiling 工具生成热力图；3. 框架 Bug 修复，处理过精度丢失和模型输出重复问题（抢占式 Prompt 调度缺陷）；4. 框架迭代开发，参与 Qwen3.5 迁移，改造 GDN 门控线性注意力模块，参与 All-to-All 分布式通信算子适配。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "为什么说 SGLang 的 Radix Attention 更适合 Agent 长对话场景？",
+          "answers": [
+            "vLLM 的核心缓存机制是哈希寻址，每次读取 KV 缓存需要哈希查找；Radix Attention 使用树形结构存储 KV，可以一次性填充整段序列缓存，减少反复检索。车载和智能座舱 Agent 上下文较长、KV 缓存复用频率高，因此更适合。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "vLLM 也可以外接 Radix Attention，为什么还要单独投入 SGLang 适配？",
+          "answers": [
+            "理论上可以集成，但 vLLM 的调度和缓存架构基于哈希机制设计，改造成本较高。SGLang 原生搭载 Radix Attention，调度逻辑和算子接口更容易与自研 MLU 深度耦合，开发维护成本更低。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "手写算子时深入过编译链路吗？",
+          "answers": [
+            "接触过一部分。通过 Transform Engine 算子库 Bug 定位完整走过编译调试流程，并结合自研性能分析工具排查问题。编程范式与 CUDA 比较接近。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "为什么不选择继续转正？",
+          "answers": [
+            "已发放正式 Offer，团队也支持自己外出了解其他机会并愿意提供实习背书。希望多接触不同行业，车载智能驾驶和座舱大模型是很感兴趣的方向。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "熟悉通义千问 3.5 的网络结构、Attention 和 GDN 吗？对 K3 系列模型有了解吗？",
+          "answers": [
+            "近期参与过 K3 的快速适配并研读过技术报告。Qwen3.5 使用混合注意力架构，GDN 门控线性注意力结合稀疏化和 KV 缓存压缩。K3 主要强化门控线性注意力的稀疏压缩能力、引入正则化结构，并优化量化方案。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "过往以推理优化为主，是否对训练方向感兴趣？",
+          "answers": [
+            "一直在自学训练相关知识，研读强化学习、预训练论文，实习期间也接触过少量训练算子调试，愿意向训练和推理全栈方向拓展。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "团队训练体系是自研还是复用开源框架？",
+          "answers": [
+            "面试官介绍：采用混合架构，自研模块和开源框架都会使用。端侧落地需求特殊，需要自研补充；前沿算法预研复用主流开源框架。训练、微调链路按业务拆分为多条技术线。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "伪代码实现 GQA 分组查询注意力，核心计算逻辑是什么？",
+          "answers": [
+            "通过对 K、V 张量执行 repeat 复制，让多组 Query 共享同一组 KV，从而体现 GQA 的分组逻辑。追问：Group 逻辑体现在 KV 的 repeat 复制操作中，具体维度和分组参数在伪代码中省略。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "如果入职，日常主要负责哪些工作？",
+          "answers": [
+            "面试官介绍：一是维护日常训练链路，修复线上 Bug、迭代小型功能模块；二是研发自动化优化 Agent，建设覆盖性能采集、瓶颈定位、算子适配和效果评测的工具链。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        },
+        {
+          "question": "结合当前推理项目经历，哪些能力短板需要补足？",
+          "answers": [
+            "面试官反馈：项目经验贴合前沿，基础数学和工程优化理论较好；主要短板是训练全链路经验较少，以及存储调度、训练显存优化等底层细分方向接触不多。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 训练 Infra 与大模型推理方向（约 36 分钟）"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-3d3bcf6e04",
+      "company": "蔚来",
+      "title": "蔚来 端测工程部AI岗 一面面经",
+      "position": "端测工程部 AI 岗",
+      "rounds": "一面",
+      "result": "未匹配",
+      "date": "2026-04",
+      "category": "Agent开发",
+      "url": "https://offerseed.github.io/interview-experience/by-company/nio/agent-dev/nio-edge-ai-round1-2026-04-02.html",
+      "page_title": "蔚来 端测工程部AI岗 一面面经",
+      "meta": {
+        "公司": "蔚来",
+        "岗位": "端测工程部 AI 岗（Agent 开发）",
+        "轮次": "一面",
+        "结果": "未匹配",
+        "日期": "2026-04"
+      },
+      "summary": [
+        "先核实岗位职责：虽归类为 Agent 开发，本次实际考察集中在工程基础，没有涉及 Agent 架构或算法推导",
+        "简历中的精通、熟练需要能够支撑：面试官直接围绕 Python、Git、CUDA 的熟练程度追问",
+        "补齐 Python 与 Git 基础：重点复习 GIL、装饰器、语法糖；练习分支合并、冲突处理、worktree 与 cherry-pick",
+        "从局部 CUDA 调试补到完整流程：通过最小 C++ CUDA 示例梳理显存分配、数据传输、kernel 启动、同步、结果取回",
+        "系统学习计算机基础：补齐数据结构与算法、哈希表和操作系统知识"
+      ],
+      "questions": [
+        {
+          "question": "请先做一个简单的自我介绍。",
+          "answers": [
+            "本硕背景，研究方向围绕 AI 与大模型。有两段实习经历。期待加入蔚来。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "到上海安亭实习，通勤是否有困难？能实习多久，每周出勤几天？",
+          "answers": [
+            "通勤没有问题，之前实习的通勤距离也比较长。每周可以出勤四天，实习六个月以上。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "简历上写 Python 使用很精通，能解释一下 GIL 是什么吗？",
+          "answers": [
+            "不太了解 Python 的 GIL。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "学过 C++ 吗？是否用 C++ 搭建过项目或工程？",
+          "answers": [
+            "对 C++ 有一定了解。第一段实习主要围绕 C++ 和 CUDA 展开，工作以调试 bug 为主，没有用 C++ 搭建过完整项目。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "Python 装饰器的原理是什么？",
+          "answers": [
+            "装饰器用于装饰函数，知道函数套函数的写法和语法糖的写法，但对具体原理不够熟练。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "为什么叫语法糖？它有什么作用？",
+          "answers": [
+            "主要作用是让代码编写更加便捷。例如使用装饰器时可以直接在函数前写装饰器，不必额外编写复杂的调用代码。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "一个分支要合并到主线，出现文件冲突时，你的解决流程是什么？",
+          "answers": [
+            "平时会借助 AI 查询对应操作，确认命令语法后按步骤执行，没有系统梳理过独立解决合并冲突的完整流程。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "了解 Git worktree 吗？",
+          "answers": [
+            "听到后确认是否指工作树，但对具体概念和用法不太了解。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "知道 Git cherry-pick 吗？",
+          "answers": [
+            "不了解。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "平时使用过 Vim 吗？",
+          "answers": [
+            "没有使用过。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "把一个计算任务交给 GPU，再拿到结果，完整的 CUDA 计算流程是什么？",
+          "answers": [
+            "对完整链路不够熟悉。理解是先在 CUDA 算子中处理显存、线程等基础工作，再进行上层封装，最后通过 Python 调用。无法清晰说明任务如何输入、拆分、执行以及结果如何返回。面试官反馈：用 C++ 编写 CUDA 时这属于基础流程。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "是否系统学过数据结构与算法？了解哈希表吗？",
+          "answers": [
+            "自学过数据结构与算法，但没有完全学完。对哈希表只了解基本概念，不够熟练。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "平时使用哪些在线编程产品？",
+          "answers": [
+            "会使用 Codex 搭建代码框架，再在此基础上完善工作。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "学过操作系统相关知识吗？",
+          "answers": [
+            "没有学过操作系统相关知识。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "对岗位的工程属性是否了解？是否愿意考虑其他算法组？",
+          "answers": [
+            "面试官介绍：团队是工程部门，主要做前后端、引擎等传统开发，也涉及模型训练部署相关工程、训练框架优化和千卡集群调度。面试官反馈：当前背景与岗位需求不太匹配，基础问题回答不够扎实，愿意推荐至其他算法组。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 工程基础与岗位匹配度"
+        },
+        {
+          "question": "反问——我是通过什么渠道进入这次面试的？",
+          "answers": [
+            "面试官回答：通过 BOSS 直聘获取简历并主动邀约。认可学历和背景，愿意向其他算法组推荐并提供面试机会。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 工程基础与岗位匹配度"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-d1e1b4813b",
+      "company": "Momenta",
+      "title": "Momenta WAM 算法面试",
+      "position": "WAM 算法工程师",
+      "rounds": "1轮技术面",
+      "result": "—",
+      "date": "2026-06",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/Momenta/llm-algo/momenta-wam-algo.html",
+      "page_title": "Momenta WAM 算法面试",
+      "meta": {
+        "公司": "Momenta",
+        "岗位": "WAM 算法工程师",
+        "轮次": "1轮技术面",
+        "结果": "—",
+        "日期": "2026-06"
+      },
+      "summary": [
+        "本面经仅记录面试问题，未提供回答记录"
+      ],
+      "questions": [
+        {
+          "question": "车机多摄像头，如何确保 WAM 训练时候的 Video 的 3D 一致性（摄像头相对位置固定）",
+          "answers": [],
+          "tag": "核心",
+          "round": "一面 — WAM 技术面"
+        },
+        {
+          "question": "你觉得 WAM 训练需要什么样的监督（是否一定需要 video 还是其他形式）",
+          "answers": [],
+          "tag": "核心",
+          "round": "一面 — WAM 技术面"
+        },
+        {
+          "question": "你觉得 WAM 的 VAE 需要怎么特殊设计吗",
+          "answers": [],
+          "tag": "核心",
+          "round": "一面 — WAM 技术面"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-3ed27f2950",
+      "company": "字节跳动",
+      "title": "字节跳动 豆包助手开发 27秋招一面",
+      "position": "豆包助手开发（AI Agent）",
+      "rounds": "1轮技术面",
+      "result": "—",
+      "date": "2026-09",
+      "category": "Agent开发",
+      "url": "https://offerseed.github.io/interview-experience/by-company/bytedance/agent-dev/bytedance-doubao-assistant-27autumn-round1.html",
+      "page_title": "字节跳动-豆包助手开发-27秋招一面",
+      "meta": {
+        "公司": "字节跳动",
+        "岗位": "豆包助手开发（AI Agent）",
+        "轮次": "1轮技术面",
+        "结果": "—",
+        "日期": "2026-09"
+      },
+      "summary": [
+        "本面经仅记录面试问题，未提供回答记录"
+      ],
+      "questions": [
+        {
+          "question": "如何设计一个 human in loop 的 agent，可以从 langgraph 介绍",
+          "answers": [],
+          "tag": "核心",
+          "round": "一面 — 技术面"
+        },
+        {
+          "question": "介绍下 langgraph、langchain",
+          "answers": [],
+          "tag": "基础",
+          "round": "一面 — 技术面"
+        },
+        {
+          "question": "agent 项目如何部署成产品，不同用户数据的存储怎么办",
+          "answers": [],
+          "tag": "核心",
+          "round": "一面 — 技术面"
+        },
+        {
+          "question": "agent 怎么提高 kvcache 缓存命中率",
+          "answers": [],
+          "tag": "核心",
+          "round": "一面 — 技术面"
+        },
+        {
+          "question": "sft、rl、opd 介绍一下",
+          "answers": [],
+          "tag": "基础",
+          "round": "一面 — 技术面"
+        },
+        {
+          "question": "agent 长序列上下文怎么处理",
+          "answers": [],
+          "tag": "核心",
+          "round": "一面 — 技术面"
+        },
+        {
+          "question": "agent 意外中断后是如何恢复上下文内容的",
+          "answers": [],
+          "tag": "核心",
+          "round": "一面 — 技术面"
+        },
+        {
+          "question": "拷打项目",
+          "answers": [],
+          "tag": "开放题",
+          "round": "一面 — 技术面"
+        },
+        {
+          "question": "力扣 hot100：验证二叉搜索树",
+          "answers": [],
+          "tag": "基础",
+          "round": "一面 — 技术面"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-65264f003f",
+      "company": "腾讯",
+      "title": "腾讯 MaaS推理引擎实习生 二面面经",
+      "position": "MaaS 推理引擎实习生",
+      "rounds": "二面",
+      "result": "挂",
+      "date": "2026-09",
+      "category": "AI-Infra",
+      "url": "https://offerseed.github.io/interview-experience/by-company/tencent/ai-infra/tencent-maas-inference-intern-round2-2026-09-09.html",
+      "page_title": "腾讯 MaaS推理引擎实习生 二面面经",
+      "meta": {
+        "公司": "腾讯",
+        "岗位": "MaaS 推理引擎实习生",
+        "轮次": "二面",
+        "结果": "挂",
+        "日期": "2026-09"
+      },
+      "summary": [
+        "项目深挖重点 ：重点复习混合注意力模型（GDN/KD、MLA）、MTP、Memory State、MOE all-to-all、量化部署和 PD 分离等实际适配问题。",
+        "并行基础短板 ：本轮对 CP、SP、TP 通信流程和横向切分回答不够深入，应补齐 CP/PCP/DCP 的区别、TP 与 SP 配合原因及通信原语。",
+        "性能分析表达 ：需要能清楚说明理论 FLOPS、带宽瓶颈、MFU、硬件代际对比，以及从 profile 到算子优化需求的定位过程。",
+        "投机解码准备 ：掌握 draft step、token 接受率、Eager MTP的关系，并说明接受率与吞吐之间的权衡。",
+        "面试官风格 ：围绕简历项目逐层追问，重点考察真实落地深度、并行策略理解和性能分析能力；对未直接负责的底层模块会继续追问边界。"
+      ],
+      "questions": [
+        {
+          "question": "请做一下自我介绍。",
+          "answers": [],
+          "tag": "开放题",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        },
+        {
+          "question": "具体讲一讲事情和产出。",
+          "answers": [
+            "围绕 vllm 和 sglang 两大模块开展模型与特性支持、算子开发和性能优化，适配千问 3.5、Kimi 等混合注意力模型，修复 prefill-chunk、prefill 等特性问题，并独立负责 MOE 的 all-to-all 通信特性。 后期参与 Qwen 适配，负责 qwen3.5 框架适配和 MTP 支持；根据客户工况抓取算子输入输出、分析瓶颈并向算子团队提出优化需求，紧急场景下也会先完成初步实现。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        },
+        {
+          "question": "K3（Kimi 系列）模型的结构有什么特点？适配时需要处理哪些问题？",
+          "answers": [
+            "K3 的 Attention 基于千问的 Gated Data-Dependent Attention，在此基础上增加可调节线性 Attention 的相关参数。由于 K2.5 已有 KD 相关实现，整体迁移较顺利。 主要挑战来自模型参数规模较大，量化适配和模型部署会带来显存、算力及工程落地方面的压力。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        },
+        {
+          "question": "Kimi 会采用怎样的并行策略？如果采用 PD 分离呢？",
+          "answers": [
+            "目前主要支持对称的 PD 分离，例如 4P4D 配置；框架负责实现对应功能特性，硬件侧通常使用 32 卡完成 Kimi 的部署和量化。即使不采用 PD 分离，也会结合 TP、DP 等策略。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        },
+        {
+          "question": "TP 和 DP 哪种并行策略更优？如何选择？",
+          "answers": [
+            "需要根据客户业务指标组合调试。TP 规模增大通常有利于推理性能和 prefill 速度，但显存冗余也会增加，开启投机解码时整体效果可能更好；DP 规模增大有利于提升整体吞吐量。 不存在绝对最优配置，应结合延迟、吞吐、显存和投机解码等要求评估多套 TP/DP 组合。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        },
+        {
+          "question": "了解 Context Parallel（CP）吗？K3 能否使用 CP？",
+          "answers": [
+            "CP 是上下文并行，与 TP、DP 属于正交的切分方式，主要用于长文本场景。K3 理论上可以支持 CP，目前仍在迭代适配；此前 Review 过相关代码，也修复过 DeepSeek MLA 模型的 CP bug。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        },
+        {
+          "question": "KDA 层和 MLA 层可以同时使用 CP 吗？CP 的实现方式有哪些？",
+          "answers": [
+            "认为可以同时使用。在寒武实现中，会先切分 Context 并分发到各卡，在进入 Attention 计算前再重组，属于伪 CP 实现。CP 还包括 PCP、DCP 等形式，当前部分细节仍不完善，整体属于 VCP（虚拟上下文并行）方案。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        },
+        {
+          "question": "CP 和 SP 一般有什么区别？开启 TP 时为什么经常搭配 SP？TP 的通信流程、横向切分和通信次数是什么？",
+          "answers": [
+            "CP 与 SP 的概念容易混淆，对两者区别和 TP 底层通信细节掌握得不够深入；团队已实现相关模块，未直接参与底层实现。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        },
+        {
+          "question": "回到实习经历，实际落地做了哪些工作？",
+          "answers": [
+            "主要负责 bug 修复、新特性支持、模型适配，以及精度和性能测试分析；重点完成千问 3.5 的 MTP 适配与支持，也参与千问、Kimi 等模型的测试。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        },
+        {
+          "question": "千问 3.5 的 MTP 做了哪些适配？",
+          "answers": [
+            "在 MTP 解码阶段适配 GDN 的 Backend 逻辑。原生实现面向 NVIDIA 硬件，自研硬件的算子输入存在差异，因此需要迁移适配；同时补齐原生实现不支持的 Memory State 存储形式。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        },
+        {
+          "question": "如果调整 MTP 参数来提升 token 接受率，可以调哪些参数？",
+          "answers": [
+            "可以减小 draft step，减少 Draft Model 一次生成的 token 数量，从而提升接受率，但会牺牲部分推测长度。 当前主要支持 Eager 模式，一次推测三四个 token。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        },
+        {
+          "question": "如何评估算子是否还有优化空间、是否构成性能短板？",
+          "answers": [
+            "对比算子理论性能值，参考同等算子在 GPU 上的性能，并结合多代硬件的代际算力差异评估。如果新一代卡理论算力约为旧代两倍，也可以观察实际性能是否体现出相应收益。 曾对 Kimi 2.6 做性能分析，抓取算子信息，对比理论性能与实际运行性能，定位性能瓶颈。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        },
+        {
+          "question": "MFU 和理论性能值如何计算？",
+          "answers": [
+            "硬件团队提供带宽、存储性能等基础参数，工具抓取算子输入输出维度后，结合输出维度、硬件带宽和存储性能等指标计算理论值及 MFU。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        },
+        {
+          "question": "K3 的适配开始了吗？当前性能大概如何？",
+          "answers": [
+            "适配工作已经启动，目前性能大约对标 H20 GPU 的 50%。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        },
+        {
+          "question": "你有什么想问面试官的吗？",
+          "answers": [
+            "询问优秀实习生和校招候选人更看重算法能力还是工程能力，以及推理框架深耕和底层算子优化哪个方向更有优势。 面试官反馈团队两个方向都有；结合候选人经历，更偏推理框架层，而不是最底层算子优化。"
+          ],
+          "tag": "开放题",
+          "round": "二面 — 推理框架项目深挖与并行策略（时长未记录）"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-135cb65411",
+      "company": "腾讯",
+      "title": "腾讯 MaaS推理引擎实习生 一面面经",
+      "position": "MaaS 推理引擎实习生",
+      "rounds": "一面",
+      "result": "过",
+      "date": "2026-09",
+      "category": "AI-Infra",
+      "url": "https://offerseed.github.io/interview-experience/by-company/tencent/ai-infra/tencent-maas-inference-intern-round1-2026-09-02.html",
+      "page_title": "腾讯 MaaS推理引擎实习生 一面面经",
+      "meta": {
+        "公司": "腾讯",
+        "岗位": "MaaS 推理引擎实习生",
+        "轮次": "一面",
+        "结果": "过",
+        "日期": "2026-09"
+      },
+      "summary": [
+        "项目深挖重点 ：推理引擎岗位会重点追问混合注意力、member-state、KV Cache、硬件适配、算子输入差异、调度与算子性能瓶颈，以及精度问题定位路径。",
+        "工程基础准备 ：需要熟练手敲 df 、 du 、 docker run 、 docker exec 、 top 等常用命令，不能只依赖脚本或 AI 工具；同时应补齐 CUDA 基础和 GPU 编程实践。",
+        "性能优化表达 ：介绍 GEMM 或推理优化时，除了说明分块和数据复用，还应讲清访存、计算、流水线、吞吐、延迟和 profile 定位之间的关系。",
+        "硬件适配理解 ：社区框架方案迁移到国产硬件时，通常需要同时处理算子接口、调度后端、内存组织、硬件块大小和配置参数差异，并评估哪些修改可以回馈上游。",
+        "团队匹配度 ：团队重视长周期实习、真实线上推理优化和人工判断能力。具备推理框架项目经验、愿意深入国产硬件适配，并能补强 Linux/CUDA 实操，会更符合岗位要求。",
+        "面试官风格 ：围绕真实项目逐层追问，也会考察基础命令、动手能力、实习周期和岗位意愿；面试整体反馈积极，但强调后续需要补齐实操短板。"
+      ],
+      "questions": [
+        {
+          "question": "介绍一下实习工作，重点讲核心工作和项目亮点。",
+          "answers": [
+            "主要做推理引擎开发，维护内部仓库。在 VLLM 仓库中负责混合注意力（GDN、KDA）相关架构开发和千问系列模型适配，工作包括模型与特性支持、Triton 算子开发、性能调优和精度问题定位。 模型与特性支持方面，重点适配带线性注意力的模型，处理 mamba-state 状态管理，完成 prefix-cache 等特性设计和问题修复，并支持千问 3.5 系列。算子方面主要编写 Triton 算子，复杂算子向算子组提需求。性能方面结合客户需求和 profile 工具定位瓶颈，区分调度逻辑与算子本身的问题。精度方面通过 benchmark 验证，排查算子 bug、调度 bug 以及和 NVIDIA 原生实现的差异。 SGLang 仓库是后期新建的仓库，树状存储结构更适合部分 Agent 场景和多任务推理。主要完成千问 3.5 基础适配，MTP 适配已提交 review。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 推理引擎项目与基础能力（时长未记录）"
+        },
+        {
+          "question": "千问 3.5 的 mamba-state 和普通 KV Cache 有什么区别？",
+          "answers": [
+            "普通 KV Cache 会随着生成过程持续增长。mamba-state 在推理每一步生成对应状态；prefix 命中时，需要每隔若干 token 保存一份 state，后续可以复用已保存的 state，避免重新计算前缀部分。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 推理引擎项目与基础能力（时长未记录）"
+        },
+        {
+          "question": "插件形式，还是修改原生 VLLM 框架？和华为昇腾的纯插件方案有什么差异？",
+          "answers": [
+            "两种方式结合使用，一部分能力以插件实现，一部分能力需要复写或修改原生框架。底层使用自研算子，调度模块对接 CNNL；原生 VLLM 面向 NVIDIA 算子和 nccl 调度模块，无法直接适配硬件，因此必须修改部分框架逻辑。本人主要接触模型相关模块，未深度参与 model runner 层。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 推理引擎项目与基础能力（时长未记录）"
+        },
+        {
+          "question": "内部 VLLM 版本为 0.25.1，为什么不能直接复用社区 VLLM 的 mamba-state 实现？",
+          "answers": [
+            "并非完全重写 mamba-state，主要需要做硬件特化适配： 1. 社区算子输入定义和算子输入格式不兼容，需要替换算子实现。以 MTP verify 融合算子为例，早期先拆成小算子保证功能，再向算子组申请高性能融合算子。 2. 社区对线性注意力的 mamba-state 管理还不完善，page-attention 适合 KV Cache，但 mamba-state 分块后存储组织结构变化较大，社区方案尚不成熟。 3. 不同硬件的块大小和配置参数不同，必须进行硬件特化；部分通用问题会向上游社区提交 PR。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 推理引擎项目与基础能力（时长未记录）"
+        },
+        {
+          "question": "简单写矩阵乘法，并说明矩阵分块优化 GEMM 的思路，以及如何让访存和计算互相掩盖。",
+          "answers": [
+            "分块后先把矩阵块加载到计算单元内部完成计算，再写回结果。相比逐元素读取和计算，分块可以减少重复 IO 访问、提高数据复用率。进一步可以通过流水线让下一块数据加载与当前块计算并行，从而掩盖访存延迟。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 推理引擎项目与基础能力（时长未记录）"
+        },
+        {
+          "question": "Linux 如何查看磁盘空间和可用空间？如何启动 Docker、进入指定容器？",
+          "answers": [
+            "磁盘空间通常使用 df ，目录占用使用 du ；启动容器使用 docker run ，进入运行中的容器使用 docker exec 。日常开发中会把常用 Docker 操作封装成脚本，对部分 Linux 命令依赖 AI 工具查询。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 推理引擎项目与基础能力（时长未记录）"
+        },
+        {
+          "question": "线上 Docker 镜像内存持续泄漏，如何排查？查看显存占用的命令是什么？",
+          "answers": [
+            "先进入容器，通过 top 等工具观察进程内存变化，再结合进程、容器和服务日志定位泄漏来源。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 推理引擎项目与基础能力（时长未记录）"
+        },
+        {
+          "question": "可以实习多久？",
+          "answers": [
+            "若 9 月入职，可以实习至次年 3 月，共 6 个月。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 推理引擎项目与基础能力（时长未记录）"
+        },
+        {
+          "question": "对团队和入职后的工作有什么了解或期待？",
+          "answers": [
+            "希望了解团队职责和入职后可能负责的方向，个人更偏向推理框架开发。 面试官介绍，团队属于腾讯云基础产品部 MaaS 推理优化团队，业务从硬件售卖转向 MaaS token 服务，负责将混元、DeepSeek 等主流开源大模型移植、优化到昆仑、海光、华为等国产硬件上。实习生优先参与 MaaS 大模型适配优化；后续也可以在实习 2—3 个月后沟通转向算子开发。团队还涉及框架 Agent、算子 Agent、潮汐资源自动拉起和自动化调优等工作。 面试官强调，线上机器经常不能直接登录，需要离线 profile 后人工分析；推理优化不能完全交给 AI，仍需要工程判断。任务强度有差异，可能涉及项目进度同步、乙方客户对接，以及多模态、文档解析等备选方向。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 推理引擎项目与基础能力（时长未记录）"
+        },
+        {
+          "question": "面试官对本轮表现的反馈是什么？",
+          "answers": [
+            "整体基础合格，寒武纪推理引擎项目经验和岗位匹配度较高，学历背景、可实习时长和主观意愿也符合团队预期。主要不足是 Linux、Docker 实操较弱，日常较多依赖 AI 工具，且没有 CUDA 开发经验。面试官表示会继续向上推送面试结果，后续还需经过多轮评审；寒武纪离职交接预留一周即可。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 推理引擎项目与基础能力（时长未记录）"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-ccd52ba52e",
+      "company": "腾讯",
+      "title": "腾讯 游戏多模态算法岗 一面面经",
+      "position": "游戏前沿多模态算法岗",
+      "rounds": "一面",
+      "result": "挂",
+      "date": "2026-08",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/tencent/llm/tencent-gaming-multimodal-algo-round1-2026-08-03.html",
+      "page_title": "腾讯 游戏多模态算法岗 一面面经",
+      "meta": {
+        "公司": "腾讯",
+        "岗位": "游戏前沿多模态算法岗",
+        "轮次": "一面",
+        "结果": "挂",
+        "日期": "2026-08"
+      },
+      "summary": [
+        "项目深挖重点 ：多模态岗位会连续追问数据构建、视频窗口、上下文、微调阶段、视觉对齐、幻觉评估、延迟和线上过滤，回答应明确个人负责范围和真实指标。",
+        "工程落地能力 ：直播 AI 解说不仅考察模型效果，还会考察显卡资源、并发、TTFT、流式推理、重复内容、回放过滤和部署链路。",
+        "模型结构准备 ：应掌握视觉编码器、Multimodal Adapter、QLoRA、后融合/早期融合、GQA、GDN/KDA 等概念，并能说明它们对训练和推理的影响。",
+        "跨项目表达 ：CT 重建、FEM+GNN、芯片推理优化等经历需要统一到“算法研发到部署落地”的主线，讲清楚输入、输出、指标、约束和个人贡献。",
+        "面试官风格 ：围绕简历逐项深挖，重视项目细节和工程真实性，也会介绍团队业务并观察岗位匹配度。"
+      ],
+      "questions": [
+        {
+          "question": "请先做一下自我介绍。",
+          "answers": [],
+          "tag": "开放题",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "详细介绍实习工作。",
+          "answers": [],
+          "tag": "核心",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "为什么选择千问 3 系列？为什么最终使用 8B？",
+          "answers": [
+            "团队要求在千问 3 系列内选型。直播资源有限，研发阶段只有 1 张显卡；对比 32B、28B、8B 后发现，大模型在足球垂直场景的效果提升不明显，8B 更利于部署，性价比足够高。模型部署在 4090 上，本人主要负责算法研发。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "AI 解说系统的输入、输出和你的负责范围是什么？",
+          "answers": [
+            "输入是提前裁切的视频 Clip，直播时读取提前 3 秒的 75 帧；同时携带 System Prompt、当前 Clip 和前序赛事事件上下文。输出是展示给观赛用户的文字解说，不包含语音合成。系统由 AI 解说和 YOLO 球员检测/战术识别两部分组成，本人参与数据处理、模型微调和战术识别；检测出的球员、足球帧级坐标也会用于多模态模型训练。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "如何构建训练数据？如何体现专业赛事解说风格？",
+          "answers": [
+            "先由已有球员检测模型对海量完整赛事视频做事件粗拆分，再用大模型批量生成解说范本，最后人工逐条校对修正。专业风格包括赛事方言、足球术语和风趣表达，例如把“球员射门得分”优化为结合进球质量的“精彩世界波”等话术。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "两阶段微调具体怎么做，为什么这样设计？",
+          "answers": [
+            "先冻结主干的大部分参数，预热视觉编码器输出到语言空间的 Adapter/少量输出层；再放开部分语言与对齐模块，使用 QLoRA 做精细微调。分阶段训练可避免多模态对齐崩坏、视觉特征失效和梯度震荡，同时控制显存与微调成本并兼容 vLLM 推理。Adapter 通常是连接 Vision Encoder 与 LLM 的少量线性层或 MLP。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "接入 vLLM 做流式推理时，如何优化延迟？",
+          "answers": [
+            "研发阶段只有两张 4090，采用分布式推理、模型张量切分和多卡并行来提升吞吐、降低单个 Clip 的生成延迟。系统以 75 帧为滑动窗口持续推理；为减少重复话术，线上限制约一分钟只输出一句核心解说，但会增加用户感知延迟。项目主要产出业务 Demo，没有系统性统计完整 TTFT。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "战术识别的整体框架和标签来源是什么？",
+          "answers": [
+            "采用自底向上的设计，把赛事行为拆成传球、攻防状态转换等基础单元，再组合判定防守反击、边路传中、攻防转换、边路突击和长传调度等战术；连续多人传导等复杂战术因难度过高被舍弃。输入是 YOLO 输出的逐帧球员、足球二维坐标，也会识别基础站位阵型。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "如何处理回放、慢镜头、特写和遮挡画面？为什么不用多模态模型过滤？",
+          "answers": [
+            "标注阶段人工标记回放、特写片段，推理时直接跳过对应 Clip。直播中的赛事专属 Logo 可辅助判断回放，但模型自动识别误检率高，最终依靠人工标注。特写缺少全场宏观信息，即使识别出球员身份也难判断行为，因此不做解说和战术推理。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "训练数据规模、视频输入规格和帧率上限如何？",
+          "answers": [
+            "使用几十场五大联赛赛事，数据持续迭代；输入为完整视频 Clip，约 25 FPS、720P（具体数值记忆存在偏差）。当时没有重点调研千问 3-VL 的采样上限，也没有完整统计 4090 上从视频输入到文字输出的 TTFT。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "幻觉率如何评估？",
+          "answers": [
+            "没有自动化量化工具，人工逐条核对解说文本，统计与画面事实不符或无中生有的话术占比，因此指标带有主观性。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "千问 3 与千问 3.5，以及 Instruct 和 Thinking 版本有什么区别？",
+          "answers": [
+            "项目使用千问 3 Instruct。对 Instruct/Thinking 的系统差异没有深入研究。补充理解：千问 3-VL 属于文本 LLM 加独立 ViT 和 Multimodal Adapter 的后融合结构，适合 Adapter 预热与 QLoRA；千问 3.5 小模型采用原生多模态早期融合和 Gated DeltaNet 混合注意力，视觉 Token 与文本 Token 在统一网络中处理，没有可独立拆出的外挂 Adapter。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "Kim 2.5 和 Kim 3 的工作有什么区别？",
+          "answers": [
+            "Kim 2.5 主要做网络层、算子层性能优化和部署适配；Kim 3 是后期项目，基于 AMD 开发框架完成基础模型适配并打通推理链路，尚未进行系统性能优化。同时适配文本和多模态模型，也会适配视觉编码器。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "项目具体做了什么？如何评估伪影？",
+          "answers": [
+            "推导并复现 FBP、FDK 等经典 CT 重建算法，针对 32 通道设备做离散化改造并完成反向推导。用高精度原始三维真值与重建结果做像素级对比量化伪影；该项目是严格数学重建，伪影减少通常意味着噪点减少和细节更清晰，生成式重建才更可能出现平滑导致的细节损失。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "数字人面部建模项目的输入输出和网络结构是什么？",
+          "answers": [
+            "输入单张人脸照片或 3D 扫描点云，拟合出无表情的中立基础人脸模型；输入基础模型和目标表情后，图神经网络输出带表情的完整三维人脸结构。面部网格顶点作为节点，节点特征包含三维坐标和形变位移；基于迪士尼开源数据集，为微笑、大笑、哭泣等表情分别训练模型。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "如何保证不同人的表情自然可控？GNN 和 FEM 如何结合？",
+          "answers": [
+            "统一假设底层骨骼结构相近，个体差异主要在表层面皮网格；将骨骼运动和面皮应变的物理公式转成损失函数，并结合真实表情数据训练。GNN 与 FEM 在网格划分和损失函数两层结合：图节点对应网格单元，损失中加入有限元能量方程和力学残差。效果指标是网格顶点位移误差，并用独立陌生人脸测试集评估泛化。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "模型是否支持弹性力学、语音驱动和碰撞检测？",
+          "answers": [
+            "当前版本以刚体面部仿真为主；扩展弹性力学时替换损失中的应变能公式，线性弹性可用胡克定律，非线性弹性替换为对应能量模型。语音驱动可新增语音转文本和情绪/表情标签模块，再调用表情网络。单次前向推理在 1 秒以内，网格迭代至力学能量平衡后生成连续动画；由于形变量很小，未单独设计碰撞检测。模型规模从几十万到几百万节点不等，推理可在 CPU 上运行，训练使用消费级显卡。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "千问和 Kim 的架构、视觉模块有什么差异？",
+          "answers": [
+            "实际使用主要集中在千问和 Kim。千问 3 更强调轻量化和工程部署，Kim 参数规模通常更大；两者在线性层、注意力层设计上存在差异，Kim 3 引入改良 KDA 注意力。对两者视觉分支没有做深入对比，垂直业务微调中千问 3 轻量版本已能满足需求。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "经历跨度较大，长期职业目标是什么？",
+          "answers": [
+            "过去更关注指标，后来认识到延迟、算力、重复话术和画面过滤等工程约束同样决定业务价值；长期希望深耕游戏场景多模态算法研究与落地。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "有没有遇到实验室效果好但线上无法交付的情况？",
+          "answers": [
+            "项目中，单段视频离线测试达标，但线上直播叠加算力、延迟、话术重复和画面过滤问题，成品效果明显弱于同类产品。这促使自己从算法指标转向端到端工程约束思考。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "日常使用哪些编程和 AI 辅助工具？为什么偏好 Medium 模型？",
+          "answers": [
+            "主力使用 Cursor，并结合自定义 Skill 工作流。Medium 档位更容易控制代码粒度和项目上下文，High 档位常生成过多 fallback 和冗余分支。不会简单在规则中禁止 fallback，而是关闭自动回退到 CPU 的机制，手动适配算子，从根源定位性能问题，避免 CPU 兜底掩盖硬件缺陷并拉高延迟。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        },
+        {
+          "question": "你有什么想了解团队和岗位的问题？",
+          "answers": [
+            "询问团队业务和入职后的职责。面试官介绍团队覆盖足球、篮球体育游戏，研发人物建模、实时面部表情驱动和赛事 AI 解说，当前重点是端到端多模态语音解说，以及语音实时驱动数字人表情。面试者表示对实时对话数字人和语音同步表情方向感兴趣。"
+          ],
+          "tag": "开放题",
+          "round": "一面 — 游戏多模态算法与项目深挖（时长未记录）"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-fd5cd0c54b",
+      "company": "拼多多",
+      "title": "拼多多 图像算法工程师 27秋招一面",
+      "position": "图像算法工程师",
+      "rounds": "一面",
+      "result": "—",
+      "date": "2026-09",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/pinduoduo/llm-algo/pinduoduo-cv-engineer-27autumn-round1.html",
+      "page_title": "拼多多-图像算法工程师-27秋招一面",
+      "meta": {
+        "公司": "拼多多",
+        "岗位": "图像算法工程师",
+        "轮次": "一面",
+        "结果": "—",
+        "日期": "2026-09"
+      },
+      "summary": [
+        "本面经仅收录面试问题，未提供回答记录",
+        "整体难度比较常规，主要考察：项目是否真正做过、Transformer 基础是否扎实、LoRA 是否理解到公式和参数量层面、基础二维 DP 手撕能力"
+      ],
+      "questions": [
+        {
+          "question": "图像编辑任务的数据是如何构建的？",
+          "answers": [],
+          "tag": "",
+          "round": "深挖项目：图像编辑数据构建"
+        },
+        {
+          "question": "整体数据构建流程是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "深挖项目：图像编辑数据构建"
+        },
+        {
+          "question": "原始数据从哪里来？",
+          "answers": [],
+          "tag": "",
+          "round": "深挖项目：图像编辑数据构建"
+        },
+        {
+          "question": "如何构造 input / target 图像对？",
+          "answers": [],
+          "tag": "",
+          "round": "深挖项目：图像编辑数据构建"
+        },
+        {
+          "question": "如何保证编辑前后人物、结构以及非编辑区域的一致性？",
+          "answers": [],
+          "tag": "",
+          "round": "深挖项目：图像编辑数据构建"
+        },
+        {
+          "question": "数据如何进行清洗和质量筛选？",
+          "answers": [],
+          "tag": "",
+          "round": "深挖项目：图像编辑数据构建"
+        },
+        {
+          "question": "如何判断一组图像编辑数据是否合格？",
+          "answers": [],
+          "tag": "",
+          "round": "深挖项目：图像编辑数据构建"
+        },
+        {
+          "question": "数据构建过程中遇到过哪些问题，如何解决？",
+          "answers": [],
+          "tag": "",
+          "round": "深挖项目：图像编辑数据构建"
+        },
+        {
+          "question": "Self-Attention 的原理是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "Self-Attention 原理"
+        },
+        {
+          "question": "如何直观理解 Self-Attention？",
+          "answers": [],
+          "tag": "",
+          "round": "Self-Attention 原理"
+        },
+        {
+          "question": "Q、K、V 分别代表什么？",
+          "answers": [],
+          "tag": "",
+          "round": "Self-Attention 原理"
+        },
+        {
+          "question": "Q、K、V 是如何得到的？",
+          "answers": [],
+          "tag": "",
+          "round": "Self-Attention 原理"
+        },
+        {
+          "question": "Attention 的完整计算流程是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "Self-Attention 原理"
+        },
+        {
+          "question": "为什么使用 QK^T 计算相关性？",
+          "answers": [],
+          "tag": "",
+          "round": "Self-Attention 原理"
+        },
+        {
+          "question": "Softmax 的作用是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "Self-Attention 原理"
+        },
+        {
+          "question": "为什么需要除以 √d_k？",
+          "answers": [],
+          "tag": "",
+          "round": "Self-Attention 原理"
+        },
+        {
+          "question": "Self-Attention 和传统序列建模方式相比有什么特点？",
+          "answers": [],
+          "tag": "",
+          "round": "Self-Attention 原理"
+        },
+        {
+          "question": "LoRA 的基本原理是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "LoRA 原理与参数量"
+        },
+        {
+          "question": "为什么 LoRA 可以减少可训练参数量？",
+          "answers": [],
+          "tag": "",
+          "round": "LoRA 原理与参数量"
+        },
+        {
+          "question": "LoRA 中的低秩分解是如何实现的？",
+          "answers": [],
+          "tag": "",
+          "round": "LoRA 原理与参数量"
+        },
+        {
+          "question": "rank (r) 代表什么？",
+          "answers": [],
+          "tag": "",
+          "round": "LoRA 原理与参数量"
+        },
+        {
+          "question": "LoRA 的 A、B 矩阵维度分别是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "LoRA 原理与参数量"
+        },
+        {
+          "question": "给定输入维度、输出维度和 rank，如何计算 LoRA 的参数量？",
+          "answers": [],
+          "tag": "",
+          "round": "LoRA 原理与参数量"
+        },
+        {
+          "question": "原始 Linear 层与加入 LoRA 后的可训练参数量分别是多少？",
+          "answers": [],
+          "tag": "",
+          "round": "LoRA 原理与参数量"
+        },
+        {
+          "question": "给定两个字符串，求将一个字符串转换成另一个字符串所需要的最少操作次数。",
+          "answers": [],
+          "tag": "",
+          "round": "手撕算法：LeetCode 72 — 编辑距离（Edit Distance）"
+        },
+        {
+          "question": "允许三种操作：插入、删除、替换。",
+          "answers": [],
+          "tag": "",
+          "round": "手撕算法：LeetCode 72 — 编辑距离（Edit Distance）"
+        },
+        {
+          "question": "如何定义 DP 状态？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕算法：LeetCode 72 — 编辑距离（Edit Distance）"
+        },
+        {
+          "question": "如何写状态转移方程？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕算法：LeetCode 72 — 编辑距离（Edit Distance）"
+        },
+        {
+          "question": "DP 数组应该如何初始化？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕算法：LeetCode 72 — 编辑距离（Edit Distance）"
+        },
+        {
+          "question": "时间复杂度和空间复杂度分别是多少？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕算法：LeetCode 72 — 编辑距离（Edit Distance）"
+        },
+        {
+          "question": "如何进一步将空间复杂度从 O(mn) 优化到 O(n)？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕算法：LeetCode 72 — 编辑距离（Edit Distance）"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-5099af7069",
+      "company": "拼多多",
+      "title": "拼多多 算法工程师 27届秋招面经",
+      "position": "算法工程师",
+      "rounds": "一面/二面/三面",
+      "result": "—",
+      "date": "2026-09",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/pinduoduo/llm-algo/pinduoduo-algo-engineer-27autumn.html",
+      "page_title": "拼多多-算法工程师-27届秋招面经",
+      "meta": {
+        "公司": "拼多多",
+        "岗位": "算法工程师",
+        "轮次": "一面/二面/三面",
+        "结果": "—",
+        "日期": "2026-09"
+      },
+      "summary": [
+        "本面经仅收录面试问题，未提供回答记录"
+      ],
+      "questions": [
+        {
+          "question": "算法题 1：二分查找（有一个边界情况）",
+          "answers": [],
+          "tag": "",
+          "round": "一面 / 二面"
+        },
+        {
+          "question": "算法题 2：三元组",
+          "answers": [],
+          "tag": "",
+          "round": "一面 / 二面"
+        },
+        {
+          "question": "CLIP 模型架构、创新点、训练与推理",
+          "answers": [],
+          "tag": "",
+          "round": "一面 / 二面"
+        },
+        {
+          "question": "Transformer 架构与流程",
+          "answers": [],
+          "tag": "",
+          "round": "一面 / 二面"
+        },
+        {
+          "question": "Attention 机制的数组形状转换",
+          "answers": [],
+          "tag": "",
+          "round": "一面 / 二面"
+        },
+        {
+          "question": "Softmax",
+          "answers": [],
+          "tag": "",
+          "round": "一面 / 二面"
+        },
+        {
+          "question": "CNN、RNN",
+          "answers": [],
+          "tag": "",
+          "round": "一面 / 二面"
+        },
+        {
+          "question": "拷打实习（项目深挖）",
+          "answers": [],
+          "tag": "",
+          "round": "一面 / 二面"
+        },
+        {
+          "question": "算法题 1：一个数组，分成两组，使两组差额尽可能最小",
+          "answers": [],
+          "tag": "",
+          "round": "三面"
+        },
+        {
+          "question": "算法题 2：n 个工人植树，每个人分配可种植的点位 [d1, d2)（左闭右开），一共 m 个点位；工人重叠则不重复种，问最后一共种植了几棵树",
+          "answers": [],
+          "tag": "",
+          "round": "三面"
+        },
+        {
+          "question": "高考为什么选择现在这个学校这个专业？",
+          "answers": [],
+          "tag": "",
+          "round": "三面"
+        },
+        {
+          "question": "对公司出勤要求怎么看（11/11/6）？",
+          "answers": [],
+          "tag": "",
+          "round": "三面"
+        },
+        {
+          "question": "了解公司的业务吗？",
+          "answers": [],
+          "tag": "",
+          "round": "三面"
+        },
+        {
+          "question": "Transformer 架构讲解一下",
+          "answers": [],
+          "tag": "",
+          "round": "三面"
+        },
+        {
+          "question": "你认为 Transformer 架构设计得好的地方以及为什么",
+          "answers": [],
+          "tag": "",
+          "round": "三面"
+        },
+        {
+          "question": "有无论文经历？课题是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "三面"
+        },
+        {
+          "question": "平时关注前沿研究成果吗？讲讲。你怎么把这些成果落地？",
+          "answers": [],
+          "tag": "",
+          "round": "三面"
+        },
+        {
+          "question": "你在实习/项目中有体现怎么解决问题的吗？你觉得你的设计好的地方是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "三面"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-e351d20a51",
+      "company": "字节跳动",
+      "title": "字节跳动 多模态内容理解 27秋招一面",
+      "position": "多模态内容理解",
+      "rounds": "一面",
+      "result": "—",
+      "date": "2026-09",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/bytedance/llm-algo/bytedance-multimodal-content-27autumn-round1.html",
+      "page_title": "字节跳动-多模态内容理解-27秋招一面",
+      "meta": {
+        "公司": "字节跳动",
+        "岗位": "多模态内容理解",
+        "轮次": "一面",
+        "结果": "—",
+        "日期": "2026-09"
+      },
+      "summary": [
+        "本面经仅收录面试问题，未提供回答记录",
+        "一面整体考察方向：FLUX → Transformer / RoPE → 多维位置编码 → Flow Matching / Flow Shift → MMDiT → 图像 / 视频 VAE → LLM 完整 Forward → Cross-Attention → Agent Skill",
+        "整体偏向考察大模型完整技术栈是否真正理解到底层数据流。FLUX 相关不只是问「用过没有」，而是会继续追问到模型结构、位置编码、维度划分、MMDiT 单双流以及 Flow Shift；LLM 也不只是问 Transformer，而是要求能从 Tokenizer 一直讲到 LM Head、Logits 和 Loss；Agent 部分重点考察 Skill 的动态加载、上下文管理以及完整生命周期",
+        "典型考察套路：简历上写了这个技术 → 解释整体架构 → 继续追问内部数据流 → 继续追问公式和具体实现细节"
+      ],
+      "questions": [
+        {
+          "question": "FLUX 整体模型架构是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 模型结构"
+        },
+        {
+          "question": "FLUX 和传统 U-Net Diffusion 的主要区别是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 模型结构"
+        },
+        {
+          "question": "FLUX 中 Transformer 的输入有哪些？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 模型结构"
+        },
+        {
+          "question": "图像 latent 和文本条件是如何进入 Transformer 的？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 模型结构"
+        },
+        {
+          "question": "FLUX 中的位置编码是怎么做的？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 模型结构"
+        },
+        {
+          "question": "RoPE 在 FLUX 中如何使用？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 模型结构"
+        },
+        {
+          "question": "图像 token 的二维位置信息如何编码？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 模型结构"
+        },
+        {
+          "question": "FLUX 的位置编码维度是如何划分的？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 模型结构"
+        },
+        {
+          "question": "不同坐标轴分别占多少维度？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 模型结构"
+        },
+        {
+          "question": "为什么要对不同维度进行这样的划分？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 模型结构"
+        },
+        {
+          "question": "多维 RoPE 和标准一维 RoPE 有什么区别？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 模型结构"
+        },
+        {
+          "question": "视频 VAE 和普通图像 VAE 有什么区别？",
+          "answers": [],
+          "tag": "",
+          "round": "视频 VAE 与图像 VAE"
+        },
+        {
+          "question": "图像 VAE 的 Encoder / Decoder 整体流程是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "视频 VAE 与图像 VAE"
+        },
+        {
+          "question": "视频 VAE 为什么不能简单地逐帧使用图像 VAE？",
+          "answers": [],
+          "tag": "",
+          "round": "视频 VAE 与图像 VAE"
+        },
+        {
+          "question": "视频 VAE 如何处理时间维度？",
+          "answers": [],
+          "tag": "",
+          "round": "视频 VAE 与图像 VAE"
+        },
+        {
+          "question": "视频 VAE 在空间和时间维度上分别如何压缩？",
+          "answers": [],
+          "tag": "",
+          "round": "视频 VAE 与图像 VAE"
+        },
+        {
+          "question": "Temporal Compression 的作用是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "视频 VAE 与图像 VAE"
+        },
+        {
+          "question": "视频 VAE 如何保证相邻帧之间的时序一致性？",
+          "answers": [],
+          "tag": "",
+          "round": "视频 VAE 与图像 VAE"
+        },
+        {
+          "question": "WAN 使用的 VAE 和普通图像生成模型中的 VAE 有什么区别？",
+          "answers": [],
+          "tag": "",
+          "round": "视频 VAE 与图像 VAE"
+        },
+        {
+          "question": "视频 VAE 在显存、计算量和重建质量方面有哪些挑战？",
+          "answers": [],
+          "tag": "",
+          "round": "视频 VAE 与图像 VAE"
+        },
+        {
+          "question": "FLUX 训练和推理过程中有哪些重要超参数？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 超参数 / Flow Shift"
+        },
+        {
+          "question": "Flow Matching 中 timestep / noise level 是如何定义的？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 超参数 / Flow Shift"
+        },
+        {
+          "question": "什么是 Flow Shift？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 超参数 / Flow Shift"
+        },
+        {
+          "question": "Flow Shift 修改的是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 超参数 / Flow Shift"
+        },
+        {
+          "question": "为什么需要对 timestep / sigma 分布进行 shift？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 超参数 / Flow Shift"
+        },
+        {
+          "question": "Flow Shift 对高分辨率图像生成有什么影响？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 超参数 / Flow Shift"
+        },
+        {
+          "question": "shift 变大或者变小时，采样过程会发生什么变化？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 超参数 / Flow Shift"
+        },
+        {
+          "question": "Flow Matching 和传统 DDPM 的 timestep / noise schedule 有什么区别？",
+          "answers": [],
+          "tag": "",
+          "round": "FLUX 超参数 / Flow Shift"
+        },
+        {
+          "question": "大语言模型训练使用什么 Loss？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 的损失函数"
+        },
+        {
+          "question": "Next Token Prediction 是怎么训练的？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 的损失函数"
+        },
+        {
+          "question": "Cross Entropy Loss 如何计算？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 的损失函数"
+        },
+        {
+          "question": "模型输出的 logits 是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 的损失函数"
+        },
+        {
+          "question": "logits 如何转换成 token probability？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 的损失函数"
+        },
+        {
+          "question": "Softmax 在这里起什么作用？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 的损失函数"
+        },
+        {
+          "question": "Ground Truth token 如何参与 Loss 计算？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 的损失函数"
+        },
+        {
+          "question": "为什么语言模型训练可以看成多分类问题？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 的损失函数"
+        },
+        {
+          "question": "Padding token 是否参与 Loss？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 的损失函数"
+        },
+        {
+          "question": "Attention Mask 和 Loss Mask 有什么区别？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 的损失函数"
+        },
+        {
+          "question": "一个 sequence 的 Loss 最终如何聚合？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 的损失函数"
+        },
+        {
+          "question": "要求从输入文本开始，完整描述一次 LLM Forward：Text → Tokenizer → Token IDs → Token Embedding → Position Encoding → Transformer Blocks → Self-Attention → FFN → Final Norm → LM Head → Logits → Softmax / Sampling → Next Token",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 完整数据流"
+        },
+        {
+          "question": "Tokenizer 输出什么？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 完整数据流"
+        },
+        {
+          "question": "Token ID 如何变成 embedding？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 完整数据流"
+        },
+        {
+          "question": "Position Encoding 在哪里加入？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 完整数据流"
+        },
+        {
+          "question": "一个 Transformer Block 内部的数据流是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 完整数据流"
+        },
+        {
+          "question": "Q、K、V 如何产生？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 完整数据流"
+        },
+        {
+          "question": "Attention 输出之后经过什么？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 完整数据流"
+        },
+        {
+          "question": "FFN 的作用是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 完整数据流"
+        },
+        {
+          "question": "最后一层 hidden states 如何变成 vocabulary logits？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 完整数据流"
+        },
+        {
+          "question": "LM Head 的维度是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 完整数据流"
+        },
+        {
+          "question": "训练阶段和推理阶段的数据流有什么区别？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 完整数据流"
+        },
+        {
+          "question": "推理时为什么需要 KV Cache？",
+          "answers": [],
+          "tag": "",
+          "round": "LLM 完整数据流"
+        },
+        {
+          "question": "MMDiT 是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "MMDiT 单流 / 双流结构"
+        },
+        {
+          "question": "为什么多模态 Diffusion Transformer 要区分图像和文本 stream？",
+          "answers": [],
+          "tag": "",
+          "round": "MMDiT 单流 / 双流结构"
+        },
+        {
+          "question": "双流结构是怎么计算的？",
+          "answers": [],
+          "tag": "",
+          "round": "MMDiT 单流 / 双流结构"
+        },
+        {
+          "question": "Text Stream 和 Image Stream 分别维护什么 hidden states？",
+          "answers": [],
+          "tag": "",
+          "round": "MMDiT 单流 / 双流结构"
+        },
+        {
+          "question": "两个 stream 如何进行信息交互？",
+          "answers": [],
+          "tag": "",
+          "round": "MMDiT 单流 / 双流结构"
+        },
+        {
+          "question": "什么阶段从双流进入单流？",
+          "answers": [],
+          "tag": "",
+          "round": "MMDiT 单流 / 双流结构"
+        },
+        {
+          "question": "单流结构是怎么计算的？",
+          "answers": [],
+          "tag": "",
+          "round": "MMDiT 单流 / 双流结构"
+        },
+        {
+          "question": "单流阶段文本 token 和图像 token 如何组织？",
+          "answers": [],
+          "tag": "",
+          "round": "MMDiT 单流 / 双流结构"
+        },
+        {
+          "question": "单流和双流各自有什么优势？",
+          "answers": [],
+          "tag": "",
+          "round": "MMDiT 单流 / 双流结构"
+        },
+        {
+          "question": "为什么不从模型第一层开始就直接把所有 token concat 到一起？",
+          "answers": [],
+          "tag": "",
+          "round": "MMDiT 单流 / 双流结构"
+        },
+        {
+          "question": "FLUX 中 Single-Stream Block 和 Double-Stream Block 分别承担什么作用？",
+          "answers": [],
+          "tag": "",
+          "round": "MMDiT 单流 / 双流结构"
+        },
+        {
+          "question": "Agent 中的 Skill 是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "Agent Skill 加载流程"
+        },
+        {
+          "question": "一个 Skill 从注册到真正被 Agent 使用，完整流程是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "Agent Skill 加载流程"
+        },
+        {
+          "question": "Agent 如何知道当前有哪些 Skill 可以使用？",
+          "answers": [],
+          "tag": "",
+          "round": "Agent Skill 加载流程"
+        },
+        {
+          "question": "Skill 的 metadata 包含哪些信息？",
+          "answers": [],
+          "tag": "",
+          "round": "Agent Skill 加载流程"
+        },
+        {
+          "question": "用户输入之后，Agent 如何判断应该加载哪个 Skill？",
+          "answers": [],
+          "tag": "",
+          "round": "Agent Skill 加载流程"
+        },
+        {
+          "question": "Skill 是全部提前加载，还是按需加载？",
+          "answers": [],
+          "tag": "",
+          "round": "Agent Skill 加载流程"
+        },
+        {
+          "question": "Skill 加载之后如何进入 Agent 的上下文？",
+          "answers": [],
+          "tag": "",
+          "round": "Agent Skill 加载流程"
+        },
+        {
+          "question": "Skill 和 Tool / Function Calling 有什么区别？",
+          "answers": [],
+          "tag": "",
+          "round": "Agent Skill 加载流程"
+        },
+        {
+          "question": "如果 Skill 数量很多，如何避免占用过多 context window？",
+          "answers": [],
+          "tag": "",
+          "round": "Agent Skill 加载流程"
+        },
+        {
+          "question": "如何进行 Skill 的检索和路由？",
+          "answers": [],
+          "tag": "",
+          "round": "Agent Skill 加载流程"
+        },
+        {
+          "question": "一个 Agent Skill 的完整生命周期是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "Skill 生命周期"
+        },
+        {
+          "question": "Skill 在什么时候注册？",
+          "answers": [],
+          "tag": "",
+          "round": "Skill 生命周期"
+        },
+        {
+          "question": "什么时候加载？",
+          "answers": [],
+          "tag": "",
+          "round": "Skill 生命周期"
+        },
+        {
+          "question": "什么时候真正执行？",
+          "answers": [],
+          "tag": "",
+          "round": "Skill 生命周期"
+        },
+        {
+          "question": "Skill 使用结束之后会不会立即卸载？",
+          "answers": [],
+          "tag": "",
+          "round": "Skill 生命周期"
+        },
+        {
+          "question": "什么情况下应该卸载 Skill？",
+          "answers": [],
+          "tag": "",
+          "round": "Skill 生命周期"
+        },
+        {
+          "question": "Skill 的生命周期和一次 Agent Session 的生命周期是什么关系？",
+          "answers": [],
+          "tag": "",
+          "round": "Skill 生命周期"
+        },
+        {
+          "question": "多轮对话中 Skill 是否需要重复加载？",
+          "answers": [],
+          "tag": "",
+          "round": "Skill 生命周期"
+        },
+        {
+          "question": "如何管理 Skill 的状态？",
+          "answers": [],
+          "tag": "",
+          "round": "Skill 生命周期"
+        },
+        {
+          "question": "Skill 数量非常多时，如何进行动态加载和卸载？",
+          "answers": [],
+          "tag": "",
+          "round": "Skill 生命周期"
+        },
+        {
+          "question": "如何避免 Skill 长时间驻留导致上下文膨胀？",
+          "answers": [],
+          "tag": "",
+          "round": "Skill 生命周期"
+        },
+        {
+          "question": "要求现场写 Cross-Attention 的完整计算过程：给定两个不同模态 / 序列 X_q 和 X_kv，先计算 Q = X_q · W_Q、K = X_kv · W_K、V = X_kv · W_V，再计算 CrossAttention(Q, K, V) = Softmax(QK^T / √d_k) · V",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Cross-Attention"
+        },
+        {
+          "question": "Cross-Attention 和 Self-Attention 最核心的区别是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Cross-Attention"
+        },
+        {
+          "question": "Q 来自哪里？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Cross-Attention"
+        },
+        {
+          "question": "K、V 来自哪里？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Cross-Attention"
+        },
+        {
+          "question": "为什么 K 和 V 通常来自同一个条件序列？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Cross-Attention"
+        },
+        {
+          "question": "如果 Query 长度为 N，KV 长度为 M，Attention Matrix 的 shape 是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Cross-Attention"
+        },
+        {
+          "question": "QK^T 的维度是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Cross-Attention"
+        },
+        {
+          "question": "最终输出的 sequence length 跟 Q 还是 KV 一致？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Cross-Attention"
+        },
+        {
+          "question": "Multi-Head Cross-Attention 如何计算？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Cross-Attention"
+        },
+        {
+          "question": "Cross-Attention 如何实现不同模态之间的信息交互？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Cross-Attention"
+        },
+        {
+          "question": "在文本控制图像生成中，图像和文本分别对应 Q / K / V 中的什么角色？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Cross-Attention"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-ab2e19dfc4",
+      "company": "字节跳动",
+      "title": "字节跳动 大模型搜索 27秋招一面",
+      "position": "大模型搜索",
+      "rounds": "一面",
+      "result": "—",
+      "date": "2026-09",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/bytedance/llm-algo/bytedance-llm-search-27autumn-round1.html",
+      "page_title": "字节跳动-大模型搜索-27秋招一面",
+      "meta": {
+        "公司": "字节跳动",
+        "岗位": "大模型搜索",
+        "轮次": "一面",
+        "结果": "—",
+        "日期": "2026-09"
+      },
+      "summary": [
+        "本面经仅收录面试问题，未提供回答记录",
+        "整体感受：偏基础原理 + 手撕推导 + 项目深挖，基本全程围绕公式、机制和算法展开",
+        "这一面比较看重是否真正理解底层原理，而不是只会背概念。Attention、RoPE、Norm、LoRA 都需要能够现场写公式并继续推导，项目部分也会针对核心设计持续深挖"
+      ],
+      "questions": [
+        {
+          "question": "深挖项目，重点追问项目中的核心机制设计、为什么这么设计，以及一些边界情况和理论合理性",
+          "answers": [],
+          "tag": "",
+          "round": "深挖项目"
+        },
+        {
+          "question": "人脸 ID 相似度是怎么计算的？",
+          "answers": [],
+          "tag": "",
+          "round": "人脸 ID 相似度"
+        },
+        {
+          "question": "ArcFace 最终输出的是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "人脸 ID 相似度"
+        },
+        {
+          "question": "输出的是类别、embedding 还是一个相似度分数？",
+          "answers": [],
+          "tag": "",
+          "round": "人脸 ID 相似度"
+        },
+        {
+          "question": "两张人脸的 ID similarity 如何计算？",
+          "answers": [],
+          "tag": "",
+          "round": "人脸 ID 相似度"
+        },
+        {
+          "question": "ID 是有限离散类别，还是可以得到连续相似度？",
+          "answers": [],
+          "tag": "",
+          "round": "人脸 ID 相似度"
+        },
+        {
+          "question": "Q、K、V 分别怎么计算？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Self-Attention 公式"
+        },
+        {
+          "question": "Attention 完整公式是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Self-Attention 公式"
+        },
+        {
+          "question": "为什么要除以 √d_k？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Self-Attention 公式"
+        },
+        {
+          "question": "从方差角度推导为什么是 √d_k",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Self-Attention 公式"
+        },
+        {
+          "question": "Attention 部分参数量怎么算？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Transformer 参数量计算"
+        },
+        {
+          "question": "FFN 参数量怎么算？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Transformer 参数量计算"
+        },
+        {
+          "question": "给定 hidden size 和 FFN hidden size，计算一个 Transformer Block 的总参数量",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 Transformer 参数量计算"
+        },
+        {
+          "question": "RoPE 的二维旋转公式是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 RoPE 原理"
+        },
+        {
+          "question": "相位 phase 是怎么计算的？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 RoPE 原理"
+        },
+        {
+          "question": "不同维度为什么使用不同频率？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 RoPE 原理"
+        },
+        {
+          "question": "为什么 RoPE 可以表示相对位置信息？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 RoPE 原理"
+        },
+        {
+          "question": "推导 Q、K 旋转后与相对位置之间的关系",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 RoPE 原理"
+        },
+        {
+          "question": "两种结构在 Transformer Block 中分别怎么计算？",
+          "answers": [],
+          "tag": "",
+          "round": "Pre-Norm 和 Post-Norm 的区别"
+        },
+        {
+          "question": "Norm 在 Attention / FFN 的哪个位置？",
+          "answers": [],
+          "tag": "",
+          "round": "Pre-Norm 和 Post-Norm 的区别"
+        },
+        {
+          "question": "Residual 在哪里相加？",
+          "answers": [],
+          "tag": "",
+          "round": "Pre-Norm 和 Post-Norm 的区别"
+        },
+        {
+          "question": "写出类似 x + F(Norm(x)) 和 Norm(x + F(x)) 的完整计算形式",
+          "answers": [],
+          "tag": "",
+          "round": "Pre-Norm 和 Post-Norm 的区别"
+        },
+        {
+          "question": "LoRA 的低秩分解怎么写？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 LoRA 计算公式"
+        },
+        {
+          "question": "A、B 两个矩阵的维度分别是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 LoRA 计算公式"
+        },
+        {
+          "question": "rank r 的含义是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 LoRA 计算公式"
+        },
+        {
+          "question": "alpha 的作用是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 LoRA 计算公式"
+        },
+        {
+          "question": "为什么通常使用 α/r？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 LoRA 计算公式"
+        },
+        {
+          "question": "LoRA scaling 最终缩放的具体是哪一部分？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 LoRA 计算公式"
+        },
+        {
+          "question": "LoRA 参数量如何计算？",
+          "answers": [],
+          "tag": "",
+          "round": "手撕 LoRA 计算公式"
+        },
+        {
+          "question": "每一行选择一个位置",
+          "answers": [],
+          "tag": "",
+          "round": "算法题：LeetCode 1937 Maximum Number of Points with Cost"
+        },
+        {
+          "question": "得分需要减去相邻两行所选列之间的距离",
+          "answers": [],
+          "tag": "",
+          "round": "算法题：LeetCode 1937 Maximum Number of Points with Cost"
+        },
+        {
+          "question": "先写 DP 状态转移",
+          "answers": [],
+          "tag": "",
+          "round": "算法题：LeetCode 1937 Maximum Number of Points with Cost"
+        },
+        {
+          "question": "再将 O(mn²) 优化到 O(mn)",
+          "answers": [],
+          "tag": "",
+          "round": "算法题：LeetCode 1937 Maximum Number of Points with Cost"
+        },
+        {
+          "question": "核心是左右两遍扫描维护最大值",
+          "answers": [],
+          "tag": "",
+          "round": "算法题：LeetCode 1937 Maximum Number of Points with Cost"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-8477cca8b9",
+      "company": "拼多多",
+      "title": "拼多多 NLP算法工程师 27秋招一面",
+      "position": "NLP 算法工程师",
+      "rounds": "一面",
+      "result": "通过",
+      "date": "2026-09",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/pinduoduo/llm-algo/pinduoduo-nlp-engineer-27autumn-round1.html",
+      "page_title": "拼多多-NLP算法工程师-27秋招一面",
+      "meta": {
+        "公司": "拼多多",
+        "岗位": "NLP 算法工程师",
+        "轮次": "一面",
+        "结果": "通过",
+        "日期": "2026-09"
+      },
+      "summary": [
+        "面试流程：自我介绍 → 项目深挖 → 大模型 / Agent 基础与工程追问 → 手撕代码 → 反问环节 → 面试官反馈",
+        "面试官反馈：代码能力需要加强，算法题要更熟；不要只背模板或名词，要针对问题本质去解释和实现",
+        "本面经整理自投稿者的面试记录"
+      ],
+      "questions": [
+        {
+          "question": "选一个你做得最久的项目，讲一下",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "项目背景是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "中间遇到什么问题？怎么解决？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "数据是怎么构建的？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "最终效果怎么评估？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "技术指标和业务指标分别是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "最终效果和业务的关系？应用效果如何？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "如何把模糊需求拆成可落地、可验证、可上线的系统？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "系统方案是怎么选型的？为什么选这个方案？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "多方案 / 多模式如何对比？优先级和冲突怎么仲裁？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "大模型在工作流中承担什么角色？是固定工作流还是 Agent 循环？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "如果模型调用失败、超时、输出不稳定，怎么做兜底、重试、幂等和观测？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "线上规则 / 策略发生漂移、频繁触发，怎么监控和优化？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "后续迭代规划是什么？一期、二期、三期分别做什么？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "除了 Agent 相关算法，还做过传统算法或其他算法吗？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "模型微调做过吗？数据怎么构造？训练 / 验证怎么划分？LoRA 参数、学习率、epoch、过拟合怎么处理？",
+          "answers": [],
+          "tag": "",
+          "round": "项目深挖"
+        },
+        {
+          "question": "ReAct 整体模块怎么写？",
+          "answers": [
+            "提示词怎么写？ 代码怎么实现？ 底层流程是什么？"
+          ],
+          "tag": "",
+          "round": "大模型 / Agent 八股与工程"
+        },
+        {
+          "question": "ReAct 中消息怎么传？",
+          "answers": [
+            "system、user、assistant、tool 等角色如何组织？ 工具调用结果如何回传？"
+          ],
+          "tag": "",
+          "round": "大模型 / Agent 八股与工程"
+        },
+        {
+          "question": "Agent 循环什么时候停止？",
+          "answers": [
+            "最大轮数 token 预算 模型判断任务完成 工具报错 / 超时兜底"
+          ],
+          "tag": "",
+          "round": "大模型 / Agent 八股与工程"
+        },
+        {
+          "question": "SFT 的损失函数是什么？",
+          "answers": [
+            "考点：通常是自回归交叉熵 / 负对数似然；Adam 是优化器，不是损失函数。"
+          ],
+          "tag": "",
+          "round": "大模型 / Agent 八股与工程"
+        },
+        {
+          "question": "推理多样性怎么控制？",
+          "answers": [
+            "top-k、top-p、temperature 的作用 底层如何根据下一个词概率进行采样"
+          ],
+          "tag": "",
+          "round": "大模型 / Agent 八股与工程"
+        },
+        {
+          "question": "大模型支持的上下文长度由哪些因素决定？",
+          "answers": [
+            "预训练长度 位置编码与外推能力 显存和 KV cache 注意力实现、批大小等"
+          ],
+          "tag": "",
+          "round": "大模型 / Agent 八股与工程"
+        },
+        {
+          "question": "vLLM 做推理加速时做了哪些优化？",
+          "answers": [
+            "PagedAttention Continuous Batching KV cache 分块管理 Prefix Caching / 前缀共享 减少显存碎片，提高吞吐"
+          ],
+          "tag": "",
+          "round": "大模型 / Agent 八股与工程"
+        },
+        {
+          "question": "RAG 分块召回不好，有哪些优化策略？",
+          "answers": [
+            "先看答案是否在知识库 / 向量库 检查切块粒度、语义切分、父子分块 稀疏检索 + 稠密检索混合 query 改写 元数据过滤、权限 / 时间标签 重排 多库区分，避免混库"
+          ],
+          "tag": "",
+          "round": "大模型 / Agent 八股与工程"
+        },
+        {
+          "question": "最大连续子数组和",
+          "answers": [
+            "考点：Kadane 算法 / 动态规划 一边遍历即可完成 状态转移：dp[i] = max(nums[i], dp[i-1] + nums[i])"
+          ],
+          "tag": "",
+          "round": "手撕代码"
+        },
+        {
+          "question": "岛屿数量",
+          "answers": [
+            "考点：二维网格 DFS / BFS 遍历每个点，遇到陆地就计数，并淹没相邻陆地 注意边界条件、二维数组长宽获取、递归 / 队列实现"
+          ],
+          "tag": "",
+          "round": "手撕代码"
+        },
+        {
+          "question": "以您的经验看，这个岗位最大的困难是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "反问环节"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-3d782a866f",
+      "company": "得物",
+      "title": "得物 搜广推算法 26秋招面经",
+      "position": "搜广推算法工程师",
+      "rounds": "3轮技术面",
+      "result": "—",
+      "date": "2025-09",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/dewu/search-ads-rec/dewu-search-ads-rec-26autumn.html",
+      "page_title": "得物搜广推算法-26秋招面经",
+      "meta": {
+        "公司": "得物",
+        "岗位": "搜广推算法",
+        "轮次": "3轮技术面",
+        "结果": "—",
+        "日期": "2025-09 ~ 2025-10"
+      },
+      "summary": [
+        "得物共 3 轮技术面 ，整体节奏较快，每轮约 20-30 分钟",
+        "面试围绕 推荐系统全链路 → 多目标优化 → 生成式推荐 → RQ-VAE 展开",
+        "多目标优化的 极化现象 和 跷跷板现象 是得物的考察重点，两面都问了，需要深入理解原因和解决方案",
+        "面试官对重排策略有独到见解，认为\"按类别去重排\"太硬，需要了解 DPP、Listwise 等软策略",
+        "生成式推荐的适用场景（召回 vs 精排）是重要考点，要理解为什么生成式方法更适合召回",
+        "RQ-VAE 的结构和损失函数设计在三面被深挖，需要熟练掌握残差量化的原理",
+        "浮点数运算的不确定性（非确定性）是一个有趣的底层问题，从 CUDA 并行和浮点数精度角度理解",
+        "面试官评价「按照推荐链路做项目在应届生中还是有竞争力的，但缺乏实习经历」，建议尽早积累实习经验",
+        "三面偏 HR 面，问了很多职业规划类问题，需要提前准备"
+      ],
+      "questions": [
+        {
+          "question": "自我介绍",
+          "answers": [
+            "标准自我介绍环节。"
+          ],
+          "tag": "HR/开场",
+          "round": "一面 — 2025-09-20（30min）"
+        },
+        {
+          "question": "讲讲推荐系统的整个链路过程",
+          "answers": [
+            "考察推荐系统全链路理解，包括召回（多路召回 → 粗排）、排序（精排 → 重排）、以及各阶段常用的模型和技术。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-20（30min）"
+        },
+        {
+          "question": "为什么做这三个项目？",
+          "answers": [
+            "面试官追问项目选型的动机和思路，考察对项目整体规划的理解。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-20（30min）"
+        },
+        {
+          "question": "召回层还知道哪些方法？",
+          "answers": [
+            "考察推荐系统召回阶段的常用方法，如 CF（协同过滤）、MF（矩阵分解）、双塔模型、Faiss 向量检索、多路召回等。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-09-20（30min）"
+        },
+        {
+          "question": "重排一般会用什么技巧？（面试者答了按类别去重排，面试官说这个比较硬，还有一些软策略）",
+          "answers": [
+            "硬策略：按类别去重、打散规则。 软策略：DPP（Determinantal Point Process）多样性优化、Listwise 重排模型（如 Transformer-based）、RL-based 重排、规则加权等。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-20（30min）"
+        },
+        {
+          "question": "多目标任务中的极化现象怎么解决？",
+          "answers": [
+            "极化现象指多任务学习中某些任务表现很好而另一些任务表现很差。解决方法：1）动态损失加权（GradNorm、Uncertainty Weighting）；2）梯度手术（Gradient Surgery）；3）调整网络结构（PLE、CGC）；4）数据层面的样本平衡。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-20（30min）"
+        },
+        {
+          "question": "多目标任务中的跷跷板现象怎么解决？",
+          "answers": [
+            "跷跷板现象指优化一个任务时会损害另一个任务的性能。解决方法与极化现象类似：动态权重调整、梯度冲突缓解、更好的共享机制设计。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-20（30min）"
+        },
+        {
+          "question": "生成式推荐中 beam search + 前缀树解码，在实际场景中应用有什么难点？",
+          "answers": [
+            "面试者认为生成式推荐更适合用于召回阶段。难点包括：解码效率、生成长度控制、多样性保证、冷启动问题等。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-20（30min）"
+        },
+        {
+          "question": "为什么生成式推荐只能用于召回？",
+          "answers": [
+            "生成式推荐通过自回归方式生成 item 序列，天然适合召回阶段的候选生成，但在精排阶段需要精确的评分能力，生成式方法的排序精度通常不如传统排序模型。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-20（30min）"
+        },
+        {
+          "question": "对 FAISS 库的了解",
+          "answers": [
+            "FAISS（Facebook AI Similarity Search）是 Meta 开源的向量相似度搜索库，支持高效的 ANN（Approximate Nearest Neighbor）检索，常用于推荐系统的召回阶段。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-09-20（30min）"
+        },
+        {
+          "question": "再次问，为什么做这三个项目？",
+          "answers": [
+            "面试官重复追问项目选型动机，说明非常关注项目的逻辑性和完整性。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-20（30min）"
+        },
+        {
+          "question": "自我介绍",
+          "answers": [
+            "标准自我介绍环节。"
+          ],
+          "tag": "HR/开场",
+          "round": "二面 — 2025-10-12（20min）"
+        },
+        {
+          "question": "简单问了一下公司实习的项目，不超过 3min",
+          "answers": [
+            "简要了解实习经历，面试官提到如果用 SFT（Supervised Fine-Tuning）的话，效果是不是会更好？"
+          ],
+          "tag": "HR/开场",
+          "round": "二面 — 2025-10-12（20min）"
+        },
+        {
+          "question": "这三个项目是自己做的，还是实习，还是比赛？",
+          "answers": [
+            "考察项目来源和真实性。"
+          ],
+          "tag": "HR/开场",
+          "round": "二面 — 2025-10-12（20min）"
+        },
+        {
+          "question": "讲讲生成式推荐的项目（面试者自己讲了一遍，没有深问）",
+          "answers": [
+            "面试者自主介绍生成式推荐项目的实现细节。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-10-12（20min）"
+        },
+        {
+          "question": "手撕 — LeetCode 34. 在排序数组中查找元素的第一个和最后一个位置",
+          "answers": [
+            "面试者只找到了第一个位置，面试官要求时间复杂度优于 O(n)。面试者主动写了 map 存位置信息，又主动写了双指针查找第一个位置。"
+          ],
+          "tag": "核心",
+          "round": "二面 — 2025-10-12（20min）"
+        },
+        {
+          "question": "自我介绍",
+          "answers": [
+            "标准自我介绍环节。"
+          ],
+          "tag": "HR/开场",
+          "round": "三面 — 2025-10-18（20min）"
+        },
+        {
+          "question": "介绍实习项目",
+          "answers": [
+            "再次深挖实习项目经历。"
+          ],
+          "tag": "HR/开场",
+          "round": "三面 — 2025-10-18（20min）"
+        },
+        {
+          "question": "什么是 RQ-VAE，RQ-VAE 的结构是什么？",
+          "answers": [
+            "面试者介绍了整体的结构和损失函数设计。RQ-VAE（Residual Quantization VAE）通过多层残差量化将连续向量逐层量化为离散 token，每层使用独立的 codebook，损失函数包括重构损失和 commitment loss。"
+          ],
+          "tag": "核心",
+          "round": "三面 — 2025-10-18（20min）"
+        },
+        {
+          "question": "跷跷板现象是什么？怎么解决？",
+          "answers": [
+            "同上，跷跷板现象指多任务学习中优化一个任务会损害另一个任务。解决方法包括动态损失加权、梯度手术、更好的共享结构设计等。"
+          ],
+          "tag": "核心",
+          "round": "三面 — 2025-10-18（20min）"
+        },
+        {
+          "question": "问我是想做搜推广还是大模型（面试者回答搜推广）",
+          "answers": [
+            "考察职业方向选择。"
+          ],
+          "tag": "HR/开场",
+          "round": "三面 — 2025-10-18（20min）"
+        },
+        {
+          "question": "未来的职业规划是怎么样的？",
+          "answers": [
+            "考察职业规划清晰度和长期目标。"
+          ],
+          "tag": "HR/开场",
+          "round": "三面 — 2025-10-18（20min）"
+        },
+        {
+          "question": "觉得自己的优势是什么？",
+          "answers": [
+            "面试者回答学习能力比较强，学习比较快。"
+          ],
+          "tag": "HR/开场",
+          "round": "三面 — 2025-10-18（20min）"
+        },
+        {
+          "question": "觉得自己比较满意的是什么？",
+          "answers": [
+            "面试者从研究生整个学习过程上回答。"
+          ],
+          "tag": "HR/开场",
+          "round": "三面 — 2025-10-18（20min）"
+        },
+        {
+          "question": "觉得自己有没有什么遗憾的？",
+          "answers": [
+            "面试者回答没有实习经历，这点比较遗憾。"
+          ],
+          "tag": "HR/开场",
+          "round": "三面 — 2025-10-18（20min）"
+        },
+        {
+          "question": "为什么同样的网络结构，同样的输入，每次运行的结果都可能不同？",
+          "answers": [
+            "面试官提示从浮点数的角度考虑。 原因：1）GPU 上浮点运算的并行顺序不确定（如加法交换律在浮点数下不严格成立）；2）CUDA kernel 的执行顺序可能因调度不同而变化；3）随机初始化 seed 的影响。"
+          ],
+          "tag": "基础",
+          "round": "三面 — 2025-10-18（20min）"
+        },
+        {
+          "question": "反问：问了搜推广的业务都做了哪些",
+          "answers": [
+            "面试者向面试官了解得物搜推广业务的具体情况。"
+          ],
+          "tag": "反问",
+          "round": "三面 — 2025-10-18（20min）"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-731348e945",
+      "company": "VIVO",
+      "title": "VIVO 搜广推算法 26秋招面经",
+      "position": "搜广推算法工程师",
+      "rounds": "2轮技术面+HR面",
+      "result": "—",
+      "date": "2025-09",
+      "category": "大模型算法",
+      "url": "https://offerseed.github.io/interview-experience/by-company/VIVO/search-ads-rec/vivo-search-ads-rec-26autumn.html",
+      "page_title": "VIVO搜广推算法-26秋招面经",
+      "meta": {
+        "公司": "VIVO",
+        "岗位": "深度学习算法工程师（互联网方向）",
+        "轮次": "2轮技术面 + HR面",
+        "结果": "—",
+        "日期": "2025-09"
+      },
+      "summary": [
+        "VIVO 整体流程非常高效， 一面 + 二面 + HR 面都在同一天上午完成",
+        "一面技术含量较高，涵盖 推荐系统指标（NDCG/AUC）→ 损失函数（Focal Loss）→ 手写代码 → 多目标任务",
+        "手写 NDCG 和 Focal Loss 是必考项，需要熟练掌握公式和代码实现",
+        "NDCG vs AUC 的区别是推荐系统面试的高频对比考点，要理解两者的适用场景",
+        "多目标任务中不同指标的重要性判断考察业务理解能力，需要结合具体场景分析",
+        "二面基本是纯 HR 面，问了很多个人问题，注意诚实、积极、有条理地回答",
+        "岗位招 10 人（杭州 + 北京），竞争相对激烈，建议充分准备"
+      ],
+      "questions": [
+        {
+          "question": "介绍实习的项目，实习的任务是在干什么",
+          "answers": [
+            "深挖实习项目经历，考察对实际业务的理解和动手能力。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-24"
+        },
+        {
+          "question": "手写 NDCG",
+          "answers": [
+            "实现 NDCG（Normalized Discounted Cumulative Gain）指标的计算。NDCG 对位置敏感，衡量排序质量，尤其关注相关 item 是否排在靠前位置。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-24"
+        },
+        {
+          "question": "NDCG 和 AUC 的区别是什么？",
+          "answers": [
+            "NDCG ：对位置敏感，衡量排序质量，尤其关注相关 item 是否排在靠前位置。 AUC ：衡量模型区分正负样本的能力（即正样本得分 > 负样本得分的概率），不关心具体排序位置。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-09-24"
+        },
+        {
+          "question": "手写 Focal Loss 损失函数",
+          "answers": [
+            "实现 Focal Loss，用于解决类别不平衡问题。核心思想是降低易分类样本的权重，让模型更关注难分类样本。公式：FL(p_t) = -α_t(1-p_t)^γ log(p_t)。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-24"
+        },
+        {
+          "question": "AUC 是什么？AUC 曲线的横纵坐标是什么？",
+          "answers": [
+            "AUC（Area Under ROC Curve）衡量模型对正负样本的排序能力。ROC 曲线横坐标为 FPR（False Positive Rate，假正例率），纵坐标为 TPR（True Positive Rate，真正例率）。"
+          ],
+          "tag": "基础",
+          "round": "一面 — 2025-09-24"
+        },
+        {
+          "question": "在多目标任务中，评论和点赞这两个指标，你认为哪个更重要？",
+          "answers": [
+            "考察多目标任务中指标重要性的判断能力，需要结合业务场景分析不同互动行为的信号强度和业务价值。"
+          ],
+          "tag": "核心",
+          "round": "一面 — 2025-09-24"
+        },
+        {
+          "question": "未来 3-5 年的规划是什么",
+          "answers": [
+            "考察职业规划清晰度和长期目标。"
+          ],
+          "tag": "HR/开场",
+          "round": "一面 — 2025-09-24"
+        },
+        {
+          "question": "后面更多在拉家常（有点像 HR 面试的感觉，时间还挺久的）",
+          "answers": [
+            "一面后半段转为轻松聊天模式，持续较长时间。"
+          ],
+          "tag": "HR/开场",
+          "round": "一面 — 2025-09-24"
+        },
+        {
+          "question": "最困难的经历",
+          "answers": [
+            "行为面试题，考察抗压能力和问题解决能力。"
+          ],
+          "tag": "HR/开场",
+          "round": "二面 — 2025-09-24"
+        },
+        {
+          "question": "最近有没有觉得压力很大的时候",
+          "answers": [
+            "行为面试题，考察压力应对和情绪管理能力。"
+          ],
+          "tag": "HR/开场",
+          "round": "二面 — 2025-09-24"
+        },
+        {
+          "question": "自己的优势和缺点",
+          "answers": [
+            "考察自我认知能力。"
+          ],
+          "tag": "HR/开场",
+          "round": "二面 — 2025-09-24"
+        },
+        {
+          "question": "家庭情况、父母在做什么",
+          "answers": [
+            "HR 面常见问题，了解家庭背景。"
+          ],
+          "tag": "HR/开场",
+          "round": "二面 — 2025-09-24"
+        },
+        {
+          "question": "是否有对象，对象在干嘛",
+          "answers": [
+            "HR 面常见问题，了解个人生活情况。"
+          ],
+          "tag": "HR/开场",
+          "round": "二面 — 2025-09-24"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-44e7fdca82",
+      "company": "字节跳动",
+      "title": "字节跳动 番茄小说 数据研发 27届秋招面经",
+      "position": "数据研发（番茄小说）",
+      "rounds": "一面/二面",
+      "result": "—",
+      "date": "2026-08",
+      "category": "数据",
+      "url": "https://offerseed.github.io/interview-experience/by-company/bytedance/data/bytedance-tomato-data-27autumn.html",
+      "page_title": "字节跳动-番茄小说-数据研发-27届秋招面经",
+      "meta": {
+        "公司": "字节跳动",
+        "岗位": "数据研发（番茄小说）",
+        "轮次": "一面/二面",
+        "结果": "—",
+        "日期": "2026-08"
+      },
+      "summary": [
+        "面试时间 2026 年 8 月；公司/业务：字节跳动 · 番茄小说；岗位：数据研发（27 届秋招）",
+        "共两轮技术面，已合并在本页呈现：一面偏数据仓库建模、业务理解与项目深挖，穿插 AI / Agent 项目与基础算法题；二面偏 Spark / 大数据调优与数仓治理场景题",
+        "高频追问点：数仓分层设计（ODS → DWD）、链路重构、模型承载字段数、报表产出时效优化",
+        "Spark 相关考点一面二面均有覆盖：AQE、shuffle 分区、分桶策略、小文件问题、RDD",
+        "场景题占比高：数仓产出异常排查、大数据量调优、跨组协作推进、新业务线快速上手、以 leader 视角建设数仓",
+        "二面末尾有一道 SQL 手写题（求最近一条有效记录 id）",
+        "本面经以问题记录为主，除 SQL 题外未提供回答内容"
+      ],
+      "questions": [
+        {
+          "question": "自我介绍",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "你在商业化主要支持的是哪个业务？",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "哪块业务你最熟悉？说一下核心指标，用到过哪些核心业务过程",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "业务对接，你是独立对接还是 mt 对接完之后你来实现？对接流程是怎么样的？",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "有没有你连续做的事情或者一个大的数据需求？讲一讲你这里面每一层模型怎么设计的，为什么这么设计，有类似这样的场景吗？",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "ODS 要去做 DWD 层的设计的过程中有什么设计原则吗？",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "某一个报表产出时间晚，你怎么优化？（秋招被问 4 次了）",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "Spark AQE 介绍一下",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "一般什么时候会用到分桶策略？",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "我们聊一聊 AI 部分，你觉得哪一块做的最有特点和亮点的说一下",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "你现在是还在快手还是已经出来了？",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "实习过程中有没有发现一些存量的问题？不管是模型设计还是数据治理相关的问题，你主动发现并解决掉的？",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "实时和数据湖你有学习吗？",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "你最近在学习什么新技术？",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "冒泡排序的时间复杂度，最好最坏",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "链表和数组的区别是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "一面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "自我介绍",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "项目介绍",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "我看你做了一个 Agent，讲一下",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "实际生产中 Spark 调优",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "Spark 涉及到 AQE 底层原理",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "具体 shuffle 分区给我讲一下",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "那你实际开发中的遇到过生产级调优吗？",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "遇到过小文件问题吗？会影响什么问题？咋解决的",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "SPARK RDD",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "有一个数仓已经建设了 1 年了，一直数据产出没问题，但是当前产出发现了问题，你分几种情况来考虑？都是什么问题导致的？怎么排查？如何解决呢？",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "当前你负责一个新的业务线内容，你如何快速上手开发",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "让你当 leader，你如何去建设数仓，包括人员调度等等，多个层面给我讲一下你如何去做？",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "当前有个大数据场景下的问题，数据量很大，你如何调优，从几个方面讲一下？",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "当前你负责一个业务线，需要跨域或者跨组跟其他组的人员进行对接，但是对方一直拖进程导致任务 delay 了，你遇到这个问题会怎么解决？",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "你了解 FLINK 吗？会不会？",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "SQL 手写题：字段给了一个订单表 dwd_ord，其中 is_valid 为业务标签（1 为有效人群、0 为无效人群），无重复数据，需确认口径。要求求出每条记录最近一条有效记录的 id（lastest_valid_id）",
+          "answers": [
+            "表结构：ord_id / ord_time / user_id / is_valid 示例数据 ord_id ord_time user_id is_valid 1 2026-10-11 10:00:00 a 1 2 2026-10-12 10:00:00 a 0 3 2026-10-13 10:00:00 a 1 4 2026-10-14 10:00:00 b 0 5 2026-10-15 10:00:00 b 1 6 2026-10-16 10:00:00 b 1 最终效果 ord_id ord_time user_id is_valid lastest_valid_id 1 2026-10-11 10:00:00 a 1 NULL 2 2026-10-12 10:00:00 a 0 1 3 2026-10-13 10:00:00 a 1 1 4 2026-10-14 10:00:00 b 0 NULL 5 2026-10-15 10:00:00 b 1 NULL 6 2026-10-16 10:00:00 b 1 6 找最近一条有效的 id 参考答案 first_value(if(is_valid = 1, ord_id, null), true)"
+          ],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "你对自己职业发展怎么规划的？",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "你觉得如何快速上手开发？",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        },
+        {
+          "question": "反问",
+          "answers": [],
+          "tag": "",
+          "round": "二面 — 数据研发（2026-08）"
+        }
+      ]
+    },
+    {
+      "id": "offerseed-ea54bf05b4",
+      "company": "字节跳动",
+      "title": "字节跳动 番茄小说 数据研发 横向面试 27届秋招面经",
+      "position": "数据研发（番茄小说）",
+      "rounds": "横向面试",
+      "result": "—",
+      "date": "2026-08",
+      "category": "数据",
+      "url": "https://offerseed.github.io/interview-experience/by-company/bytedance/data/bytedance-tomato-data-cross-27autumn.html",
+      "page_title": "字节跳动-番茄小说-数据研发-横向面试-27届秋招面经",
+      "meta": {
+        "公司": "字节跳动",
+        "岗位": "数据研发（番茄小说）",
+        "轮次": "横向面试",
+        "结果": "—",
+        "日期": "2026-08"
+      },
+      "summary": [
+        "面试形式：横向面试（跨方向能力考察）；公司/业务：字节跳动 · 番茄小说；岗位：数据研发（27 届秋招）",
+        "四大考察模块：Spark 核心原理与调优（5 题）、数仓建模与数据库理论（4 题）、计算机基础与通用技能（3 题）、SQL 编程题（2 题）",
+        "Spark 是绝对重点：任务划分（Job / Stage / Task）、Join 策略、Hive SQL 优化、ORDER BY vs SORT BY、慢任务调优",
+        "数仓建模覆盖三范式与维度建模对比、星型 / 雪花模型、缓慢变化维（SCD）、视图与表的区别",
+        "计算机基础考察存储体系层次（含 CPU 内部存储）与进程 / 线程的资源共享关系",
+        "SQL 编程题两道：字符串拆分后关联映射并重新拼接（书籍分类名称）、事件日志时间差计算（启动到下单的平均耗时）",
+        "本面经为问题记录，未提供回答内容"
+      ],
+      "questions": [
+        {
+          "question": "任务划分机制：Job、Stage、Task 这些概念分别如何划分？划分的依据和流程是什么？不同划分维度之间存在怎样的对应关系？各类算子和依赖特征在划分过程中起到什么作用？",
+          "answers": [],
+          "tag": "",
+          "round": "Spark 核心原理与调优"
+        },
+        {
+          "question": "Join 策略详解：Spark 内部包含哪些常见的 Join 策略？各策略的适用场景、运行逻辑及实现方式有何差异？在资源消耗和运行效率上有什么区别？",
+          "answers": [],
+          "tag": "",
+          "round": "Spark 核心原理与调优"
+        },
+        {
+          "question": "Hive SQL 任务优化：在 Spark 环境下优化 Hive SQL 任务的通用思路是什么？覆盖哪些常见问题场景？排查流程包含哪些步骤？可借助哪些工具和参数定位问题？针对不同类型问题的解决方式有哪些？",
+          "answers": [],
+          "tag": "",
+          "round": "Spark 核心原理与调优"
+        },
+        {
+          "question": "排序语义辨析：ORDER BY 和 SORT BY 的运行特征分别是什么？二者在作用范围、执行逻辑、最终输出效果上有何具体区别？各自适配什么使用场景？",
+          "answers": [],
+          "tag": "",
+          "round": "Spark 核心原理与调优"
+        },
+        {
+          "question": "慢任务实战优化：聚焦实际运行场景，Spark 任务整体偏慢时的优化思路包含哪些内容？不同优化方向分别适配什么业务场景？各方案能解决的典型问题是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "Spark 核心原理与调优"
+        },
+        {
+          "question": "数据建模范式：三范式（1NF / 2NF / 3NF）的定义分别是什么？范式建模与维度建模在应用场景、数据特征、使用流程等维度上有何区别与特点？",
+          "answers": [],
+          "tag": "",
+          "round": "数仓建模与数据库理论"
+        },
+        {
+          "question": "星型 vs 雪花模型：两类模型的结构特点是什么？在表数量、查询效率、结构规范性等维度上存在哪些区别？",
+          "answers": [],
+          "tag": "",
+          "round": "数仓建模与数据库理论"
+        },
+        {
+          "question": "缓慢变化维（SCD）：数仓中处理缓慢变化维的常规方式包含哪些？",
+          "answers": [],
+          "tag": "",
+          "round": "数仓建模与数据库理论"
+        },
+        {
+          "question": "视图 vs 表：两者在固定属性、底层实现逻辑、数据存储特性等基础维度上分别具备哪些不同特征？",
+          "answers": [],
+          "tag": "",
+          "round": "数仓建模与数据库理论"
+        },
+        {
+          "question": "存储体系层次：各类存储的层次大概是怎样的？具体包含哪些种类？不同存储之间的区别是什么？CPU 内部设置的存储具体名称是什么？",
+          "answers": [],
+          "tag": "",
+          "round": "计算机基础与通用技能"
+        },
+        {
+          "question": "进程 vs 线程：两者的核心区别是什么？线程运行过程中共享进程的哪些资源？单进程内多线程共同使用的资源具体包含哪些？",
+          "answers": [],
+          "tag": "",
+          "round": "计算机基础与通用技能"
+        },
+        {
+          "question": "MySQL 优化落地：MySQL 优化的通用执行思路是什么？优化项目如何落地推进？相关的 Skill 内容是如何编写实现的？",
+          "answers": [],
+          "tag": "",
+          "round": "计算机基础与通用技能"
+        },
+        {
+          "question": "SQL 编程题 1 — 书籍分类获取名称：将书籍表中逗号分隔的分类 ID 关联分类表转换为对应名称，依旧用逗号拼接返回。输出字段：book_id (bigint)、category_names (string，示例 \"B,A,C\")",
+          "answers": [
+            "book_info 字段 类型 说明 book_id bigint 主键 category_ids string 示例：\"2,1,3\" category_info 字段 类型 说明 id bigint 主键 name string 分类名称"
+          ],
+          "tag": "",
+          "round": "SQL 编程题"
+        },
+        {
+          "question": "SQL 编程题 2 — 用户访问日志分析：求从 App 启动到提交订单的平均耗时。同一设备，找到 App 启动（action=1）之后发生的提交订单（action=3）记录，计算时间差，最后求整体平均耗时",
+          "answers": [
+            "event_log 字段 类型 说明 did bigint 设备 ID action bigint 1 = 启动，2 = 搜索，3 = 下单 ctime bigint 秒级时间戳"
+          ],
+          "tag": "",
+          "round": "SQL 编程题"
+        }
+      ]
+    }
+  ]
+}

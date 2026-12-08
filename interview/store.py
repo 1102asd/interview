@@ -41,6 +41,11 @@ class Store:
                     question TEXT NOT NULL, data TEXT NOT NULL, search_text TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS bank_category ON interview_bank(category, question);
+                CREATE TABLE IF NOT EXISTS interview_experiences (
+                    id TEXT PRIMARY KEY, company TEXT NOT NULL, category TEXT NOT NULL,
+                    date TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL, search_text TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS experience_category ON interview_experiences(category, date);
             """)
         key = os.environ.get("INTERVIEW_SECRET_KEY")
         if not key:
