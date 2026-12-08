@@ -8,10 +8,15 @@ const languages = ["中文", "English"];
 const pages = [["home", "工作台", "grid"], ["resumes", "简历管理", "file"], ["jobs", "岗位分析", "bag"],
   ["bank", "面试题库", "book"], ["interviews", "面试记录", "message"], ["models", "模型中心", "cpu"], ["profile", "个人设置", "user"]];
 const labels = {active:"进行中", paused:"已暂停", ended:"已结束"};
+const intentLabels = {knowledge:"知识题", project:"项目题", coding:"编码题", general:"通用题"};
+const intentOptions = [["auto","自动判断"],["knowledge","知识题"],["project","项目题"],["coding","编码题"],["general","通用题"]];
 const state = {data:null, auth:"register", page:"home", item:null, selectedTurn:null, tab:"providers", busy:false,
   bank:null, bankQuery:"", bankCategory:"", bankTab:"questions", experiences:null,
   experienceQuery:"", experienceCategory:""};
 let catalogRequest = 0;
+let screenStream = null;
+let screenOwner = null;
+let screenRequest = null;
 const analysisRuns = new Map();
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[ch]));
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#${name}"></use></svg>`;
@@ -33,6 +38,23 @@ const empty = (symbol, title, text, action="") => `<div class="empty">${icon(sym
 const heading = (title, subtitle, action="") => `<header class="page-heading"><div><h1>${title}</h1><p>${subtitle}</p></div>${action}</header>`;
 const status = item => `<span class="status ${item.status}">${labels[item.status]}</span>`;
 const box = (title, body, right="") => `<section class="section"><div class="section-head"><h2>${title}</h2>${right}</div>${body}</section>`;
+
+const answerMarkdown = window.markdownit({html:false, linkify:false, breaks:true}).disable("image");
+answerMarkdown.validateLink = url => /^https?:\/\//i.test(url);
+answerMarkdown.renderer.rules.table_open = () => '<div class="answer-table" tabindex="0"><table>';
+answerMarkdown.renderer.rules.table_close = () => "</table></div>";
+const answerMarkup = value => answerMarkdown.render(String(value ?? ""));
+
+function sourceBlock(turn) {
+  const sources = (turn?.web_sources || []).slice(0,6);
+  if (!sources.length) {
+    const status = {unconfigured:"未配置全网搜索", failed:"搜索暂不可用，已使用模型知识",
+      complete:"已联网检索，未返回来源链接"}[turn?.search_status];
+    return status ? `<p class="answer-sources">${status}</p>` : "";
+  }
+  return `<div class="answer-sources"><strong>检索来源</strong><ul>${sources.map(source =>
+    `<li><a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.title)}</a></li>`).join("")}</ul></div>`;
+}
 
 function flash(message, error=false) {
   notice.textContent = message;
@@ -266,15 +288,17 @@ function modelPage() {
     const label = provider ? "供应商" : "模型";
     panel = box(label, state.data[kind].length ? `<div class="collection">${state.data[kind].map(item => `<article class="resource compact">
       <div class="resource-top"><span class="record-icon">${icon("cpu")}</span><span><strong>${esc(provider ? item.name : item.label)}</strong>
-      <small>${esc(provider ? item.url : `${find("providers",item.provider)?.name} · ${item.name} · ${item.asr_protocol === "dashscope" ? "百炼实时" : item.type === "asr" ? "语音转写" : "文本对话"}`)}</small></span>
+      <small>${esc(provider ? item.url : `${find("providers",item.provider)?.name} · ${item.name} · ${
+        item.type === "search" ? `全网搜索 · ${item.search_protocol || "tavily"}` :
+        item.asr_protocol === "dashscope" ? "百炼实时" : item.type === "asr" ? "语音转写" : "文本对话"}`)}</small></span>
       <span class="status ${item.enabled ? "active" : ""}">${item.enabled ? "已启用" : "已禁用"}</span></div>
-      <div class="actions">${button("编辑",`edit:${kind}:${item.id}`)}${provider || item.type === "asr" ? "" : button("测试",`test:${item.id}`,"quiet")}
+      <div class="actions">${button("编辑",`edit:${kind}:${item.id}`)}${provider || item.type === "asr" || item.type === "search" ? "" : button("测试",`test:${item.id}`,"quiet")}
       ${button("删除",`delete:${kind}:${item.id}`,"quiet danger")}</div></article>`).join("")}</div>` :
       empty("cpu",`暂无${label}`,provider ? "OpenAI Compatible · Chat Completions" : `${providers.length} 个可配置供应商`),
       button(`新增${label}`,`new:${kind}`,"primary","plus"));
   } else if (state.tab === "routes") {
     panel = box("场景路由", `<div class="routes">${Object.entries(scenes).map(([scene,label]) => {
-      const choices = modelPicks(scene === "speech_recognition" ? "asr" : "chat");
+      const choices = modelPicks(scene === "speech_recognition" ? "asr" : scene === "web_search" ? "search" : "chat");
       return `<form class="route" data-form="route" data-id="${scene}"><strong>${label}<small>${scene}</small></strong>
       ${select("主模型","primary",choices,routes[scene]?.primary,"未配置")}
       ${select("备用模型","fallback",choices,routes[scene]?.fallback,"无备用")}
@@ -322,18 +346,29 @@ function live(item) {
        <p class="muted audio-disclosure" data-audio-disclosure hidden></p>
        <div class="actions">${button("开始转写","audio-start")}${button("停止","audio-stop")}${button("填入问题","audio-use","quiet")}</div>
        <div class="audio-text" data-audio-text aria-label="转写结果"></div>
+     </section>
+     <section id="interview-screen" class="screen-capture" aria-label="屏幕截图解题">
+       <div class="pane-title"><h3>屏幕截图解题</h3><span data-screen-status role="status"></span></div>
+       <label class="field"><span>截图问题（可选）</span><textarea data-screen-question rows="2" maxlength="2000" placeholder="留空则直接识别截图中的题目或代码"></textarea></label>
+       <div class="actions">${button("共享屏幕","screen-share","","grid")}${button("截图解题","screen-capture","primary","spark")}${button("停止共享","screen-stop","quiet")}</div>
+       <p class="muted">截图会发送给当前回答模型，应用不保存原图。</p>
      </section>` : ""}
     ${!ended ? `<form data-form="answer" class="ask">${field("手动输入问题","text","",{area:3,required:true,max:6000,placeholder:"输入面试问题"})}
-     <button class="btn primary" ${active ? "" : "disabled"}>${icon("arrow")}生成回答</button></form>` : ""}</section>
-    <section class="live-pane answer-pane"><div class="pane-title"><h2>AI 回答</h2>${active && current && latest === item.messages.length-1 ? button("重新生成","retry","quiet") : ""}</div>
+     <div class="ask-options">${select("题型","intent",intentOptions,"auto")}<button class="btn primary" ${active ? "" : "disabled"}>${icon("arrow")}生成回答</button></div></form>` : ""}</section>
+    <section class="live-pane answer-pane"><div class="pane-title"><h2>AI 回答</h2><div class="actions">
+    ${current?.answer ? button("复制","copy-answer","quiet") : ""}
+    ${active && current && !current.screenshot && latest === item.messages.length-1 ? button("重新生成","retry","quiet") : ""}</div></div>
     <h3 id="question-title">${esc(current?.question || (ended ? "无问答记录" : "等待面试问题"))}</h3>
-    <div id="live-result" class="output" aria-live="polite">${esc(current?.answer)}</div>
+    ${current?.kind || current?.screenshot ? `<div class="answer-meta">${current.screenshot ? '<span class="status active">截图</span>' : ""}
+      <span class="status">${esc(intentLabels[current.kind] || "通用题")}</span>${current.model ? `<span class="muted">${esc(current.model)}</span>` : ""}</div>` : ""}
+    <div id="live-result" class="output answer-output" aria-live="polite">${answerMarkup(current?.answer)}</div>
+    ${sourceBlock(current)}
     ${ended ? `<div class="pane-title review-title"><h2>面试复盘</h2>${item.messages.length ? button(item.review ? "重新生成" : "生成复盘","review","quiet","spark") : ""}</div>
     <div id="review-result" class="output" aria-live="polite">${esc(item.review)}</div>` : ""}</section>
     <aside class="live-pane"><div class="pane-title"><h2>面试信息</h2>${status(item)}</div><dl class="metadata">
     <dt>简历</dt><dd>${esc(find("resumes",item.resume)?.name || "未关联")}</dd><dt>目标岗位</dt><dd>${esc(find("jobs",item.job)?.name || "未关联")}</dd>
     <dt>回答模型</dt><dd>${esc(find("models",modelId)?.label || "未配置")}</dd><dt>回答语言</dt><dd>${esc(item.language)}</dd>
-    <dt>输入来源</dt><dd>${active ? "文本 / 音频转写" : "文本"}</dd>${ended ? `<dt>回答风格</dt><dd>${esc(item.style)}</dd>` : ""}</dl>
+    <dt>输入来源</dt><dd>${active ? "文本 / 音频转写 / 截图" : current?.screenshot ? "截图" : "文本"}</dd>${ended ? `<dt>回答风格</dt><dd>${esc(item.style)}</dd>` : ""}</dl>
     ${ended ? "" : `<form data-form="style">${select("回答风格","style",pairs(styles),item.style)}<button class="btn">更新</button></form>`}</aside></div>`;
 }
 
@@ -341,11 +376,13 @@ function render() {
   const activeInterview = state.data && state.page === "interviews" && state.item?.status === "active" ? state.item : null;
   interviewAudio.setDestination(state.data?.asr || null);
   interviewAudio.selectInterview(activeInterview?.id || null,activeInterview?.language);
+  if (!activeInterview || (screenOwner && screenOwner !== activeInterview.id)) stopScreenShare();
   if (!state.data) { app.innerHTML = auth(); return; }
   const content = {home, resumes:()=>collection("resumes"), jobs:()=>collection("jobs"), bank, models:modelPage, profile,
     interviews:()=>state.item ? live(state.item) : heading("面试记录","查看历史问答和面试复盘",button("新建面试","new:interviews","primary","plus")) + interviewRows(state.data.interviews)};
   app.innerHTML = layout(content[state.page]());
   interviewAudio.update();
+  updateScreenControls();
   if (state.page === "resumes" || state.page === "jobs") {
     for (const [key,run] of analysisRuns) syncAnalysis(key,run);
   }
@@ -376,14 +413,18 @@ function edit(kind, id, jobId) {
   } else if (kind === "models") {
     if (!state.data.providers.length) { state.tab = "providers"; render(); flash("请先添加供应商",true); return; }
     fields = select("供应商","provider",picks("providers"),item.provider) +
-      select("模型类型","type",[["chat","文本对话"],["asr","语音转写（ASR）"]],item.type || "chat") +
+      select("模型类型","type",[["chat","文本对话"],["asr","语音转写（ASR）"],["search","全网搜索"]],item.type || "chat") +
       `<div class="model-asr-options" ${item.type === "asr" ? "" : "hidden"}>${select("转写协议","asr_protocol",
         [["http","OpenAI 兼容 · 分段上传"],["dashscope","阿里云百炼 · 实时 WebSocket"]],item.asr_protocol || "http")}</div>` +
-      `<div class="model-catalog">${button(item.asr_protocol === "dashscope" ? "查看百炼实时模型" : "获取供应商模型","fetch-models","","cpu")}
+      `<div class="model-search-options" ${item.type === "search" ? "" : "hidden"}>${select("搜索协议","search_protocol",
+        [["deepseek","DeepSeek 官方搜索"],["tavily","Tavily"],["brave","Brave Search"],["searxng","SearXNG"]],
+        item.search_protocol || (id && item.type === "search" ? "tavily" : "deepseek"))}</div>` +
+      `<div class="model-catalog" ${item.type === "search" ? "hidden" : ""}>${button(item.asr_protocol === "dashscope" ? "查看百炼实时模型" : "获取供应商模型","fetch-models","","cpu")}
        <div data-catalog-picker></div><p data-catalog-status class="muted" role="status"></p></div>` +
-      field("API 模型名称","name",item.name,{required:true,placeholder:"从供应商列表选择，或手动输入模型 ID"}) +
+      field(item.type === "search" ? "搜索标识" : "API 模型名称","name",item.name,{required:true,
+        placeholder:item.type === "search" ? "如 deepseek-search" : "从供应商列表选择，或手动输入模型 ID"}) +
       field("显示名称","label",item.label,{required:true,max:100}) + check("启用模型","enabled",item.enabled ?? true) +
-      `<div class="model-chat-options" ${item.type === "asr" ? "hidden" : ""}>` +
+      `<div class="model-chat-options" ${item.type === "asr" || item.type === "search" ? "hidden" : ""}>` +
       check("供应商支持流式响应","stream",item.stream ?? true) +
       select("Token 参数","token_parameter",pairs(["max_tokens","max_completion_tokens"]),item.token_parameter) +
       field("最大输出 Token","max_tokens",item.max_tokens ?? 1800,{type:"number",required:true,extra:'min="64" max="32000"'}) +
@@ -457,12 +498,24 @@ async function* readEvents(response) {
 
 async function consume(response, target) {
   let text = "", result;
+  const markdown = target.classList.contains("answer-output");
+  let renderedAt = -Infinity;
+  const show = value => {
+    if (markdown) target.innerHTML = answerMarkup(value);
+    else target.textContent = value;
+  };
   for await (const event of readEvents(response)) {
-    if (event.delta) { text += event.delta; target.textContent = text; }
+    if (event.delta) {
+      text += event.delta;
+      if (!markdown || performance.now() - renderedAt >= 80) {
+        show(text);
+        renderedAt = performance.now();
+      }
+    }
     if (event.result !== undefined) result = event;
   }
   if (!result) throw new Error("输出中断，结果未确认");
-  target.textContent = result.result;
+  show(result.result);
   return result;
 }
 
@@ -497,12 +550,12 @@ async function runAnalysis(kind,id) {
   }
 }
 
-async function runAI(action, data, target, refreshItem=true, preserveDraft=false) {
-  const oldOutput = target.textContent;
+async function runAI(action, data, target, refreshItem=true, preserveDraft=false, questionOverride="") {
+  const oldOutput = target.innerHTML;
   const title = document.querySelector("#question-title");
   const oldTitle = title?.textContent;
   target.textContent = "正在等待模型响应…";
-  if (title && action.endsWith("/answer")) title.textContent = data.text;
+  if (title && (action.endsWith("/answer") || questionOverride)) title.textContent = questionOverride || data.text;
   state.busy = true;
   const controls = [...app.querySelectorAll('button:not(:disabled):not([data-action^="audio-"])')];
   controls.forEach(control => control.disabled = true);
@@ -524,22 +577,132 @@ async function runAI(action, data, target, refreshItem=true, preserveDraft=false
     }
     if (result.fallback) flash(`已切换备用模型：${result.model}`);
   } catch (error) {
-    if (refreshItem) target.textContent = oldOutput;
+    if (refreshItem) target.innerHTML = oldOutput;
     else target.textContent = "";
     if (title) title.textContent = oldTitle;
     throw error;
   } finally {
     state.busy = false;
     controls.forEach(control => control.disabled = false);
+    updateScreenControls();
     const desired = `${state.page}${state.item ? `/${state.item.id}` : ""}`;
     if (location.hash && location.hash.slice(1) !== desired && state.data) navigate();
-    else if (action.endsWith("/answer")) answerAudioQuestion();
+    else if (action.endsWith("/answer") || action.endsWith("/screenshot")) answerAudioQuestion();
+  }
+}
+
+function updateScreenControls() {
+  const panel = document.querySelector("#interview-screen");
+  if (!panel) return;
+  const supported = window.isSecureContext && Boolean(navigator.mediaDevices?.getDisplayMedia);
+  const active = Boolean(screenStream && screenOwner === state.item?.id);
+  panel.querySelector('[data-action="screen-share"]').disabled = !supported || active || state.busy || Boolean(screenRequest);
+  panel.querySelector('[data-action="screen-capture"]').disabled = !active || state.busy || Boolean(screenRequest);
+  panel.querySelector('[data-action="screen-stop"]').disabled = !active;
+  panel.querySelector("[data-screen-status]").textContent = !supported ? "此环境不支持屏幕共享" :
+    active ? "屏幕已共享" : screenRequest ? "等待共享授权…" : "未共享屏幕";
+}
+
+function stopScreenShare() {
+  screenRequest = null;
+  if (screenStream) screenStream.getTracks().forEach(track => track.stop());
+  screenStream = null;
+  screenOwner = null;
+  updateScreenControls();
+}
+
+async function shareScreen() {
+  if (!window.isSecureContext || !navigator.mediaDevices?.getDisplayMedia) {
+    throw new Error("屏幕截图需要 HTTPS 或 localhost");
+  }
+  const item = state.item;
+  const request = screenRequest = {};
+  updateScreenControls();
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video:{frameRate:{ideal:8}}, audio:false, selfBrowserSurface:"exclude",
+    });
+  } finally {
+    if (screenRequest === request) {
+      screenRequest = null;
+      updateScreenControls();
+    } else if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+    }
+  }
+  if (!stream) return;
+  if (state.item?.id !== item.id || state.item?.status !== "active" || location.hash !== `#interviews/${item.id}`) {
+    stream.getTracks().forEach(track => track.stop());
+    return;
+  }
+  const track = stream.getVideoTracks()[0];
+  if (!track) { stream.getTracks().forEach(item => item.stop()); throw new Error("未获得屏幕画面"); }
+  stopScreenShare();
+  screenStream = stream;
+  screenOwner = item.id;
+  track.addEventListener("ended", () => {
+    if (screenStream === stream) stopScreenShare();
+  }, {once:true});
+  updateScreenControls();
+}
+
+async function captureScreen() {
+  const track = screenStream?.getVideoTracks()[0];
+  if (!track || track.readyState === "ended") throw new Error("请先共享屏幕");
+  const video = document.createElement("video");
+  video.muted = true;
+  video.playsInline = true;
+  video.srcObject = screenStream;
+  try {
+    let timer;
+    try {
+      await Promise.race([video.play(), new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("等待屏幕画面超时")), 4000);
+      })]);
+    } finally {
+      clearTimeout(timer);
+    }
+    const settings = track.getSettings();
+    const sourceWidth = video.videoWidth || settings.width || 1280;
+    const sourceHeight = video.videoHeight || settings.height || 720;
+    const scale = Math.min(1,1920 / Math.max(sourceWidth,sourceHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1,Math.round(sourceWidth * scale));
+    canvas.height = Math.max(1,Math.round(sourceHeight * scale));
+    canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
+    return canvas.toDataURL("image/jpeg",.82);
+  } finally {
+    video.pause();
+    video.srcObject = null;
+  }
+}
+
+async function screenshotAnswer() {
+  const item = state.item;
+  if (!item || item.status !== "active" || state.busy || screenRequest) return;
+  const target = document.querySelector("#live-result");
+  const question = document.querySelector("[data-screen-question]")?.value.trim() || "";
+  if (!target) return;
+  const request = screenRequest = {};
+  updateScreenControls();
+  try {
+    const image = await captureScreen();
+    if (screenRequest !== request || !target.isConnected || state.busy ||
+        location.hash !== `#interviews/${item.id}`) return;
+    document.querySelector("[data-screen-status]").textContent = "正在识别并解答截图…";
+    await runAI(`/interviews/${item.id}/screenshot`,{image,text:question},target,true,true,question || "截图解题");
+  } finally {
+    if (screenRequest === request) screenRequest = null;
+    updateScreenControls();
+    answerAudioQuestion();
   }
 }
 
 async function answerAudioQuestion() {
   const item = state.item;
-  if (!state.data || state.busy || item?.status !== "active" || location.hash !== `#interviews/${item.id}`) return;
+  if (!state.data || state.busy || screenRequest || item?.status !== "active" || location.hash !== `#interviews/${item.id}`) return;
   if (document.querySelector('[data-form="answer"] textarea')?.value.trim()) return;
   const target = document.querySelector("#live-result");
   if (!target) return;
@@ -559,6 +722,7 @@ document.addEventListener("click", async event => {
   const [action,kind,id] = control.dataset.action.split(":");
   if (action === "audio-stop") { interviewAudio.finish(); return; }
   if (action === "audio-start") { await interviewAudio.start(); return; }
+  if (action === "screen-stop") { stopScreenShare(); return; }
   if (action === "audio-use") {
     const input = document.querySelector('[data-form="answer"] textarea');
     if (input) { input.value = interviewAudio.questionText(); input.focus(); }
@@ -569,6 +733,13 @@ document.addEventListener("click", async event => {
     if (action === "toggle-auth") { state.auth = state.auth === "login" ? "register" : "login"; render(); }
     else if (action === "close") editor.close();
     else if (action === "logout") { await api("/logout","POST"); state.data = null; analysisRuns.clear(); state.auth = "login"; render(); }
+    else if (action === "screen-share") await shareScreen();
+    else if (action === "screen-capture") await screenshotAnswer();
+    else if (action === "copy-answer") {
+      const latest = state.selectedTurn ?? state.item.messages.length - 1;
+      await navigator.clipboard.writeText(state.item.messages[latest]?.answer || "");
+      flash("回答已复制");
+    }
     else if (action === "tab") { state.tab = kind; render(); }
     else if (action === "bank-tab") { state.bankTab = kind; await navigate(); }
     else if (action === "open-models") { state.tab = kind; go("models"); }
@@ -591,6 +762,7 @@ document.addEventListener("click", async event => {
     else if (action === "session") {
       if (kind === "ended" && !window.confirm("确定结束本场面试？")) return;
       if (kind !== "active") interviewAudio.stop();
+      if (kind !== "active") stopScreenShare();
       state.item = await api(`/interviews/${state.item.id}`,"PATCH",{status:kind}); await refresh(); render();
     } else if (action === "review") {
       await runAI(`/interviews/${state.item.id}/review`,undefined,document.querySelector("#review-result"));
@@ -622,6 +794,7 @@ document.addEventListener("submit", async event => {
           data.stream = Boolean(data.stream);
           data.temperature = data.temperature === "" ? null : Number(data.temperature);
           if (data.type !== "asr") data.asr_protocol = "http";
+          if (data.type !== "search") delete data.search_protocol;
         }
         const item = await api(`/${kind}${id ? `/${id}` : ""}`,id ? "PUT" : "POST",data);
         const key = analysisKey(kind,id);
@@ -661,8 +834,13 @@ editor.addEventListener("change", async event => {
   const form = event.target.form;
   if (form?.dataset.kind === "models") {
     if (event.target.name === "type") {
-      form.querySelector(".model-chat-options").hidden = event.target.value === "asr";
+      form.querySelector(".model-chat-options").hidden = ["asr","search"].includes(event.target.value);
       form.querySelector(".model-asr-options").hidden = event.target.value !== "asr";
+      form.querySelector(".model-search-options").hidden = event.target.value !== "search";
+      form.querySelector(".model-catalog").hidden = event.target.value === "search";
+      const name = form.elements.name;
+      name.placeholder = event.target.value === "search" ? "如 deepseek-search" : "从供应商列表选择，或手动输入模型 ID";
+      if (event.target.value === "search" && !name.value) name.value = "web-search";
     }
     if (["provider","type","asr_protocol"].includes(event.target.name)) {
       ++catalogRequest;
@@ -711,9 +889,12 @@ document.addEventListener("input", event => {
   if (event.target.matches('[data-form="answer"] textarea') && !event.target.value.trim()) answerAudioQuestion();
 });
 window.addEventListener("hashchange", () => {
-  if (location.hash !== `#interviews/${state.item?.id}`) interviewAudio.selectInterview(null);
+  if (location.hash !== `#interviews/${state.item?.id}`) {
+    interviewAudio.selectInterview(null);
+    stopScreenShare();
+  }
   navigate();
 });
-window.addEventListener("pagehide", () => interviewAudio.selectInterview(null));
+window.addEventListener("pagehide", () => { interviewAudio.selectInterview(null); stopScreenShare(); });
 window.addEventListener("pageshow", event => { if (event.persisted) render(); });
 refresh().then(navigate).catch(error => { render(); if (!error.message.includes("登录")) flash(error.message,true); });

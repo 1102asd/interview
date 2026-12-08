@@ -18,6 +18,22 @@ const interviewAudio = (() => {
   const AudioEngine = window.AudioContext;
   const maxLength = 6000;
   const settleDelay = 1400;
+  const terms = [
+    [/\blang\s*chain\b/gi,"LangChain"], [/\blang\s*graph\b/gi,"LangGraph"],
+    [/\bdeep\s*seek\b/gi,"DeepSeek"], [/\bchat\s*gpt\b/gi,"ChatGPT"],
+    [/\bopen\s*ai\b/gi,"OpenAI"], [/\bnode\s*js\b/gi,"Node.js"],
+    [/\bnext\s*js\b/gi,"Next.js"], [/\btype\s*script\b/gi,"TypeScript"],
+    [/\bjava\s*script\b/gi,"JavaScript"], [/\bpostgre\s*sql\b/gi,"PostgreSQL"],
+    [/\bmongo\s*db\b/gi,"MongoDB"], [/\bredis\b/gi,"Redis"], [/\bkafka\b/gi,"Kafka"],
+    [/\bdocker\b/gi,"Docker"], [/\bkubernetes\b/gi,"Kubernetes"], [/\bk8s\b/gi,"K8s"],
+    [/\bgrpc\b/gi,"gRPC"], [/\bhttp\s*s\b/gi,"HTTPS"], [/\bkv\s*cache\b/gi,"KV Cache"],
+    [/\brag\b/gi,"RAG"], [/\bllm\b/gi,"LLM"], [/\bmcp\b/gi,"MCP"],
+  ];
+  const normalize = value => {
+    let text = String(value || "");
+    for (const [pattern,term] of terms) text = text.replace(pattern,term);
+    return text.replace(/[ \t]+/g," ").trim();
+  };
   const text = () => interim || transcript;
   const questionText = () => transcript;
   const keyFor = value => value.toLowerCase().replace(/[\s\p{P}]+/gu,"");
@@ -27,8 +43,9 @@ const interviewAudio = (() => {
     if (keyFor(pending) === lastSubmitted) pending = "";
   }
   function finalText(value, submit=true) {
-    if (!value.trim()) return;
-    transcript = value.trim().slice(0,maxLength);
+    value = normalize(value);
+    if (!value) return;
+    transcript = value.slice(0,maxLength);
     interim = "";
     const repeated = keyFor(transcript) === lastSubmitted && Date.now() - lastSubmittedAt < 12000;
     if (submit && automatic && request && !request.finishTimer && !repeated) {
@@ -40,7 +57,9 @@ const interviewAudio = (() => {
   }
 
   function liveText(active, value, final) {
-    if (typeof value !== "string" || !value.trim()) return;
+    if (typeof value !== "string") return;
+    value = normalize(value);
+    if (!value) return;
     const previous = interim;
     const key = keyFor(value);
     const promoted = active.promoted;
@@ -106,6 +125,7 @@ const interviewAudio = (() => {
       active.abort?.abort();
       clearTimeout(active.finishTimer);
       clearTimeout(active.settleTimer);
+      clearTimeout(active.restartTimer);
       active.socket?.close();
       if (active.node) active.node.port.onmessage = null;
       active.context?.close().catch(() => {});
@@ -247,10 +267,14 @@ const interviewAudio = (() => {
         active.abort = new AbortController();
         active.context = new AudioEngine({sampleRate:16000});
       }
+      const audioConstraints = {
+        channelCount:{ideal:1}, sampleRate:{ideal:16000}, echoCancellation:source === "microphone",
+        noiseSuppression:true, autoGainControl:true,
+      };
       const stream = await (source === "tab" ?
         navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"browser"},audio:true,systemAudio:"exclude",
           windowAudio:"exclude",selfBrowserSurface:"exclude"}) :
-        navigator.mediaDevices.getUserMedia({audio:true,video:false}));
+        navigator.mediaDevices.getUserMedia({audio:audioConstraints,video:false}));
       if (request !== active) { release(stream); return; }
       active.stream = stream;
       const surface = stream.getVideoTracks()[0]?.getSettings().displaySurface;
@@ -260,6 +284,11 @@ const interviewAudio = (() => {
       }
       const track = stream.getAudioTracks()[0];
       if (!track) { stop("未共享音频，请勾选共享标签页音频"); return; }
+      active.track = track;
+      if (source === "tab" && track.applyConstraints) {
+        track.applyConstraints({channelCount:1, echoCancellation:false, noiseSuppression:true,
+          autoGainControl:true}).catch(() => {});
+      }
       stream.getTracks().forEach(item => item.addEventListener("ended", () => {
         if (request === active) stop("音频来源已停止");
       }, {once:true}));
@@ -289,6 +318,27 @@ const interviewAudio = (() => {
       engine.processLocally = true;
       engine.continuous = true;
       engine.interimResults = true;
+      engine.maxAlternatives = 1;
+      if ("phrases" in engine && window.SpeechRecognitionPhrase) {
+        try {
+          engine.phrases = ["LangChain","LangGraph","DeepSeek","ChatGPT","OpenAI","Redis","Kafka",
+            "Docker","Kubernetes","gRPC","KV Cache","RAG","LLM","MCP"]
+            .map(phrase => new window.SpeechRecognitionPhrase(phrase,5));
+        } catch { /* Phrase biasing is optional. */ }
+      }
+      active.restarts = 0;
+      const restart = () => {
+        if (request !== active) return;
+        if (active.restarts >= 5) { stop("连续多次未识别到语音，采集已停止"); return; }
+        active.restarts++;
+        status = "正在自动恢复转写…";
+        update();
+        active.restartTimer = setTimeout(() => {
+          if (request !== active) return;
+          try { engine.start(active.track); }
+          catch { stop("语音转写自动恢复失败，采集已停止"); }
+        },250);
+      };
       engine.onstart = () => {
         if (request !== active) return;
         status = source === "tab" ? "正在转写标签页音频" : "正在转写麦克风";
@@ -296,6 +346,7 @@ const interviewAudio = (() => {
       };
       engine.onresult = event => {
         if (request !== active) return;
+        active.restarts = 0;
         interim = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const result = event.results[i];
@@ -307,10 +358,18 @@ const interviewAudio = (() => {
       };
       engine.onerror = event => {
         if (request !== active) return;
-        stop(event.error === "no-speech" ? "没有检测到语音，采集已停止" :
-          event.error === "language-not-supported" ? "所选语言不支持本机转写" : "语音转写失败，采集已停止");
+        if (event.error === "phrases-not-supported" && engine.phrases?.length) {
+          engine.phrases = [];
+          return;
+        }
+        if (event.error === "no-speech") {
+          status = "等待语音…";
+          update();
+          return;
+        }
+        stop(event.error === "language-not-supported" ? "所选语言不支持本机转写" : "语音转写失败，采集已停止");
       };
-      engine.onend = () => { if (request === active) stop(); };
+      engine.onend = () => { if (request === active) restart(); };
       status = "正在启动语音转写…";
       update();
       engine.start(track);

@@ -25,7 +25,7 @@ function setup(secure = true, remote = false) {
       assert.equal(options.processLocally,true);
       return "available";
     }
-    start(track) { this.track = track; engine = this; this.onstart(); }
+    start(track) { this.track = track; this.starts = (this.starts || 0) + 1; engine = this; this.onstart(); }
     abort() { this.aborted = true; }
   }
   Recognition.prototype.processLocally = false;
@@ -70,12 +70,19 @@ async function main() {
   assert.equal(mic.elements.get("[data-audio-auto]").checked,false);
   await mic.controller.start();
   assert.equal(mic.calls[0][0],"microphone");
+  assert.equal(mic.calls[0][1].audio.channelCount.ideal,1);
+  assert.equal(mic.calls[0][1].audio.noiseSuppression,true);
   assert.equal(mic.engine().track,mic.audio);
   assert.equal(mic.engine().processLocally,true);
   mic.engine().onresult({resultIndex:0,results:[[{transcript:"正在识别"}]]});
   assert.equal(mic.controller.text(),"正在识别");
   mic.engine().onresult({resultIndex:0,results:[Object.assign([{transcript:"面试问题"}],{isFinal:true})]});
   assert.equal(mic.controller.text().trim(),"面试问题");
+  mic.engine().onresult({resultIndex:0,results:[Object.assign([{transcript:"lang chain 和 lang graph"}],{isFinal:true})]});
+  assert.equal(mic.controller.text().trim(),"LangChain 和 LangGraph");
+  mic.engine().onend();
+  await new Promise(resolve => setTimeout(resolve,300));
+  assert.equal(mic.engine().starts,2);
   mic.controller.selectInterview("second","English");
   assert.equal(mic.audio.stopped,true);
   assert.equal(mic.engine().aborted,true);

@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import json
 import sqlite3
 import unittest
@@ -17,6 +18,7 @@ from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 from interview.app import JOB_SECTIONS, RESUME_SECTIONS, build_app
 from interview.models import ModelFailure, generate
+from interview.websearch import detect_intent
 
 
 def register(client, email="candidate@example.com"):
@@ -55,6 +57,7 @@ class WorkflowTest(unittest.TestCase):
         response = self.client.get("/")
         self.assertEqual(response.headers["Cache-Control"], "no-store")
         self.assertRegex(response.text, r"/assets/app\.js\?v=[0-9a-f]{12}")
+        self.assertRegex(response.text, r"/assets/markdown-it\.min\.js\?v=[0-9a-f]{12}")
         self.assertNotIn("__ASSET_VERSION__", response.text)
         asset = self.client.get("/assets/app.js")
         self.assertEqual(asset.headers["Cache-Control"], "no-cache")
@@ -91,11 +94,12 @@ class WorkflowTest(unittest.TestCase):
             self.assertEqual(self.post(f"/resumes/{resume['id']}/analyze")["analysis"], RESUME_SECTIONS)
             self.assertEqual(self.post(f"/jobs/{job['id']}/analyze")["analysis"], JOB_SECTIONS)
             path = f"/interviews/{session['id']}"
-            answer = self.post(path + "/answer", {"text": "How does it work?"})
+            question = "How did scheduling work in your project?"
+            answer = self.post(path + "/answer", {"text": question})
             self.assertEqual(answer[0], {"delta": "Start "})
             self.assertEqual(answer[-1]["result"], "Start here.")
             self.assertTrue(answer[-1]["fallback"])
-            self.post(path + "/answer", {"text": "How does it work?", "retry": True})
+            self.post(path + "/answer", {"text": question, "retry": True})
             self.assertEqual(self.client.patch("/api" + path, json={"status": "paused"}).status_code, 200)
             self.post(path + "/answer", {"text": "A new question"}, 409)
             self.assertEqual(self.client.patch("/api" + path, json={"status": "ended"}).status_code, 200)
@@ -198,9 +202,8 @@ class WorkflowTest(unittest.TestCase):
                 return
             self.assertEqual(context["当前问题"], "详细说一下")
             self.assertEqual(context["历史"][0]["问题"], "Agent 开发需要哪些能力？")
-            self.assertIn("不受默认风格和简短字数限制", rules)
+            self.assertIn("再按当前问题要求展开", rules)
             self.assertIn("若指定某一点，只展开该点", rules)
-            self.assertIn("每一点说明为什么重要、实际怎么做", rules)
             self.assertIn("历史中的 AI 建议仅用于理解追问，不是个人经历的证据", rules)
             self.assertNotIn("简历", context)
             yield "1. 任务拆解：把目标变成可验证的步骤。\n2. 工具调用：校验输入并处理失败。", None
@@ -261,6 +264,235 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(answer[-1]["result"], "短期记忆保存当前任务状态，长期记忆按用户和任务沉淀事实。")
         saved = self.client.get(f"/api/interviews/{session['id']}").json()["messages"][0]
         self.assertEqual(saved["references"], ["agent-memory"])
+
+    def test_knowledge_questions_use_web_search_and_keep_citable_sources(self):
+        self.configure()
+        provider = self.post("/providers", {
+            "name": "Search", "url": "https://api.tavily.com", "key": "search-key",
+        })
+        search = self.post("/models", {
+            "name": "web-search", "label": "Web Search", "provider": provider["id"],
+            "type": "search", "search_protocol": "tavily",
+        })
+        self.assertEqual(self.client.put(
+            "/api/routes/web_search", json={"primary": search["id"]}
+        ).status_code, 200)
+        session = self.post("/interviews", {"name": "Knowledge"}, 201)
+        path = f"/interviews/{session['id']}/answer"
+
+        def upstream(cipher, model, provider, messages, stream, structured=False, low_latency=False):
+            rules, data = messages[-1]["content"].split("\n面试资料：", 1)
+            context = json.loads(data)
+            self.assertIn("这是知识题", rules)
+            self.assertIn("用 4–6 句话", rules)
+            self.assertIn("核心机制为什么有效", rules)
+            self.assertIn("不要用标题、列表、表格", rules)
+            self.assertTrue(context["联网搜索"]["结果"][0]["链接"].startswith("https://"))
+            yield "LangChain 侧重组件编排，LangGraph 侧重有状态图执行。", None
+
+        client_factory = httpx.Client
+
+        def search_upstream(request):
+            self.assertEqual(str(request.url), "https://api.tavily.com/search")
+            self.assertEqual(request.headers["Authorization"], "Bearer search-key")
+            self.assertEqual(json.loads(request.content)["query"], "LangChain 和 LangGraph 有什么区别？")
+            return httpx.Response(200, json={
+                "answer": "LangGraph models stateful workflows as graphs.",
+                "results": [{
+                    "title": "LangGraph documentation",
+                    "url": "https://langchain-ai.github.io/langgraph/",
+                    "content": "LangGraph is a low-level orchestration framework for stateful agents.",
+                }],
+            })
+
+        with patch("interview.models.events", upstream), patch(
+            "interview.websearch.httpx.Client",
+            side_effect=lambda **config: client_factory(
+                **config, transport=httpx.MockTransport(search_upstream)
+            ),
+        ):
+            result = self.post(path, {"text": "LangChain 和 LangGraph 有什么区别？"})
+        self.assertEqual(result[-1]["result"], "LangChain 侧重组件编排，LangGraph 侧重有状态图执行。")
+        saved = self.client.get(f"/api/interviews/{session['id']}").json()["messages"][0]
+        self.assertEqual(saved["kind"], "knowledge")
+        self.assertEqual(saved["search_status"], "complete")
+        self.assertEqual(saved["web_sources"], [{
+            "title": "LangGraph documentation",
+            "url": "https://langchain-ai.github.io/langgraph/",
+        }])
+
+        with patch("interview.models.events", return_value=iter([("模型回答", None)])), patch(
+            "interview.app.search_web", side_effect=ModelFailure("search unavailable"),
+        ) as search_call:
+            self.post(path, {"text": "详细说一下"})
+        self.assertIn("LangGraph", search_call.call_args.args[-1])
+        fallback = self.client.get(f"/api/interviews/{session['id']}").json()["messages"][-1]
+        self.assertEqual(fallback["search_status"], "failed")
+        self.assertEqual(fallback["web_sources"], [])
+
+        with patch("interview.models.events", return_value=iter([("项目回答", None)])), patch(
+            "interview.app.search_web",
+        ) as search_call:
+            self.post(path, {"text": "你在项目里怎么实现 Redis 缓存？"})
+        search_call.assert_not_called()
+
+    def test_knowledge_uses_spoken_format_unless_detail_is_requested(self):
+        self.configure()
+        resume = self.post("/resumes", {"name": "Test", "text": "Sensitive project detail"})
+        plain = "LangChain 和 LangGraph 有什么区别？"
+        expanded = "详细说一下 LangChain 和 LangGraph 的区别"
+        for style, question, expected_format in (
+            ("技术", plain, "用 4–6 句话"),
+            ("技术", "Agent Harness 最重要需要解决的问题是什么？", "用 4–6 句话"),
+            ("简洁", plain, "用 2–4 句话"),
+            ("技术", expanded, "Markdown 表格"), ("详细", plain, "Markdown 表格"),
+        ):
+            with self.subTest(style=style, question=question):
+                session = self.post("/interviews", {"name": "Practice", "style": style, "resume": resume["id"]}, 201)
+
+                def upstream(cipher, model, provider, messages, stream, **options):
+                    prompt = messages[-1]["content"]
+                    self.assertIn("不主动加入简历案例", prompt)
+                    self.assertNotIn("Sensitive project detail", prompt)
+                    self.assertIn(expected_format, prompt)
+                    if expected_format == "用 4–6 句话":
+                        self.assertIn("不解决会带来什么后果", prompt)
+                        self.assertIn("选一个核心问题讲深", prompt)
+                    yield "Answer", None
+
+                with patch("interview.models.events", side_effect=upstream):
+                    self.assertEqual(self.post(f"/interviews/{session['id']}/answer", {"text": question})[-1]["result"], "Answer")
+
+    def test_retry_reclassifies_auto_intent_and_preserves_manual_override(self):
+        self.configure()
+        provider = self.post("/providers", {
+            "name": "DeepSeek", "url": "https://api.deepseek.com", "key": "search-test-key",
+        })
+        model = self.post("/models", {
+            "name": "deepseek-search", "label": "DeepSeek 搜索", "provider": provider["id"], "type": "search",
+        })
+        self.assertEqual(self.client.put("/api/routes/web_search", json={"primary": model["id"]}).status_code, 200)
+        question = "使用 LangChain 构建 Agent 时主要有哪些模块？"
+        results = {"answer": "", "results": [{
+            "title": "Documentation", "url": "https://example.com/docs", "content": "Agent components",
+        }]}
+
+        def reply(*args, **kwargs):
+            yield "Answer", None
+
+        with patch("interview.models.events", side_effect=reply), patch(
+            "interview.app.search_web", return_value=results,
+        ) as search_call:
+            for initial_intent in ("auto", "general"):
+                with self.subTest(initial_intent=initial_intent):
+                    session = self.post("/interviews", {"name": "Retry"}, 201)
+                    path = f"/interviews/{session['id']}"
+                    with patch("interview.app.detect_intent", return_value="general"):
+                        self.post(path + "/answer", {"text": question, "intent": initial_intent})
+                    search_call.reset_mock()
+                    self.post(path + "/answer", {"text": question, "retry": True})
+                    turns = self.client.get("/api" + path).json()["messages"]
+                    self.assertEqual(len(turns), 1)
+                    if initial_intent == "auto":
+                        search_call.assert_called_once()
+                        self.assertEqual(search_call.call_args.args[-1], question)
+                        self.assertEqual(turns[0]["kind"], "knowledge")
+                        self.assertEqual(turns[0]["search_status"], "complete")
+                    else:
+                        search_call.assert_not_called()
+                        self.assertEqual(turns[0]["kind"], "general")
+
+    def test_deepseek_official_search_with_explicit_route_or_answer_provider(self):
+        primary, _ = self.configure()
+        provider = self.post("/providers", {
+            "name": "DeepSeek", "url": "https://api.deepseek.com/v1", "key": "deepseek-test-key",
+        })
+        search = self.post("/models", {
+            "name": "deepseek-search", "label": "DeepSeek 搜索", "provider": provider["id"], "type": "search",
+        })
+        self.assertEqual(search["search_protocol"], "deepseek")
+        model = self.post("/models", {
+            "name": "deepseek-test", "label": "DeepSeek", "provider": provider["id"],
+        })
+        question = "LangChain 和 LangGraph 有什么区别？" + "补充说明" * 40
+        client_factory = httpx.Client
+        requested = []
+
+        def upstream(request):
+            self.assertEqual(str(request.url), "https://api.deepseek.com/v1/tools/search")
+            self.assertEqual(request.method, "POST")
+            self.assertEqual(request.headers["Authorization"], "Bearer deepseek-test-key")
+            self.assertEqual(json.loads(request.content), {"query": question[:128], "count": 6})
+            requested.append(request.url)
+            return httpx.Response(200, json={"results": [{
+                "title": "Documentation", "url": "https://example.com/docs",
+                "summary": "Long search excerpt", "snippet": "Short excerpt",
+            }]})
+
+        def reply(cipher, answer_model, provider, messages, stream, **options):
+            self.assertEqual(answer_model["id"], expected_id)
+            self.assertIn("Long search excerpt", messages[-1]["content"])
+            yield "Answer from sources", None
+
+        with patch("interview.models.events", side_effect=reply), patch(
+            "interview.websearch.httpx.Client", side_effect=lambda **config: client_factory(
+                **config, transport=httpx.MockTransport(upstream),
+            ),
+        ):
+            for explicit in (False, True):
+                with self.subTest(explicit=explicit):
+                    if explicit:
+                        self.assertEqual(self.client.put(
+                            "/api/routes/web_search", json={"primary": search["id"]},
+                        ).status_code, 200)
+                    expected_id = primary["id"] if explicit else model["id"]
+                    session = self.post("/interviews", {"name": "Knowledge", "override": expected_id}, 201)
+                    path = f"/interviews/{session['id']}"
+                    self.assertEqual(self.post(path + "/answer", {"text": question})[-1]["result"], "Answer from sources")
+                    saved = self.client.get("/api" + path).json()["messages"][0]
+                    self.assertEqual(saved["web_sources"], [{"title": "Documentation", "url": "https://example.com/docs"}])
+        self.assertEqual(len(requested), 2)
+
+    def test_screenshot_answer_uses_vision_and_does_not_persist_the_image(self):
+        self.configure()
+        session = self.post("/interviews", {"name": "Coding"}, 201)
+        image = "data:image/png;base64," + base64.b64encode(
+            b"\x89PNG\r\n\x1a\n" + b"\x00" * 80
+        ).decode()
+
+        def upstream(cipher, model, provider, messages, stream, structured=False, low_latency=False):
+            content = messages[-1]["content"]
+            self.assertEqual(content[0]["type"], "text")
+            self.assertIn("修复这段代码", content[0]["text"])
+            self.assertEqual(content[1]["type"], "image_url")
+            self.assertEqual(content[1]["image_url"]["url"], image)
+            yield "```python\nprint('ok')\n```", None
+
+        with patch("interview.models.events", upstream):
+            result = self.post(f"/interviews/{session['id']}/screenshot", {
+                "image": image, "text": "修复这段代码",
+            })
+        self.assertEqual(result[-1]["result"], "```python\nprint('ok')\n```")
+        saved = self.client.get(f"/api/interviews/{session['id']}").json()["messages"][0]
+        self.assertTrue(saved["screenshot"])
+        self.assertEqual(saved["kind"], "coding")
+        self.assertNotIn("image", saved)
+        self.post(f"/interviews/{session['id']}/screenshot", {
+            "image": image.replace("image/png", "image/jpeg"),
+        }, code=422)
+
+    def test_question_intent_classification(self):
+        self.assertEqual(detect_intent("LangChain 和 LangGraph 有什么区别？"), "knowledge")
+        self.assertEqual(detect_intent("介绍一下langchain跟langgraph"), "knowledge")
+        self.assertEqual(detect_intent("Explain the difference between LangChain and LangGraph"), "knowledge")
+        self.assertEqual(detect_intent("SQL 索引的原理是什么？"), "knowledge")
+        self.assertEqual(detect_intent("使用 LangChain 构建 Agent 时主要有哪些模块？"), "knowledge")
+        self.assertEqual(detect_intent("RAG 流程包含哪几个环节？"), "knowledge")
+        self.assertEqual(detect_intent("Which core components make up a LangChain agent?"), "knowledge")
+        self.assertEqual(detect_intent("你项目里用到了哪些模块？"), "project")
+        self.assertEqual(detect_intent("详细说一下", "LangChain 和 LangGraph 有什么区别？"), "knowledge")
+        self.assertEqual(detect_intent("你项目里的 Redis 是怎么用的？"), "project")
+        self.assertEqual(detect_intent("手撕一个 LRU Cache"), "coding")
 
     def test_offerseed_experiences_search_and_answer_context(self):
         self.configure()
