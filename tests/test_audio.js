@@ -153,8 +153,8 @@ async function main() {
   live.controller.markSubmitted("你是谁？");
   hear("你是谁?",true);
   assert.equal(live.controller.takeQuestion(),"");
-  hear("我负责介绍一下系统。",true);
-  assert.equal(live.controller.takeQuestion(),"");
+  hear("所以就是爱情。",true);
+  assert.equal(live.controller.takeQuestion(),"所以就是爱情。");
   hear("自我介绍一下吧。",true);
   assert.equal(live.controller.questionText(),"自我介绍一下吧。");
   assert.equal(live.controller.takeQuestion(),"自我介绍一下吧。");

@@ -20,11 +20,6 @@ const interviewAudio = (() => {
   const text = () => interim || transcript;
   const questionText = () => transcript;
   const keyFor = value => value.toLowerCase().replace(/[\s\p{P}]+/gu,"");
-  function isQuestion(value) {
-    if (/[?？]$|(?:吗|么|呢)[。！!]*$/.test(value)) return true;
-    if (/^(?:我(?:负责|觉得|不知道|来|已经|主要|能|可以)|we\b|i\b)/i.test(value)) return false;
-    return /怎么|如何|为什么|哪些|什么[。！!]*$|能不能|可不可以|有没有|请介绍|介绍一下|自我介绍|说一下|讲一下|详细说|展开说|对比一下|谈谈|讲讲|^继续[。！!]?$|^(?:how|what|why|when|where|which|who|is|are|can|could|do|does|did|would|tell me|please explain|describe|walk me through|compare)\b/i.test(value);
-  }
   function markSubmitted(value) {
     lastSubmitted = keyFor(value);
     lastSubmittedAt = Date.now();
@@ -35,7 +30,7 @@ const interviewAudio = (() => {
     transcript = value.trim().slice(0,maxLength);
     interim = "";
     const repeated = keyFor(transcript) === lastSubmitted && Date.now() - lastSubmittedAt < 12000;
-    if (automatic && request && !request.finishTimer && !repeated && isQuestion(transcript)) {
+    if (automatic && request && !request.finishTimer && !repeated) {
       pending = transcript;
       onQuestion();
     }

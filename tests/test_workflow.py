@@ -58,7 +58,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertNotIn("__ASSET_VERSION__", response.text)
         asset = self.client.get("/assets/app.js")
         self.assertEqual(asset.headers["Cache-Control"], "no-cache")
-        self.assertIn("自动回答识别到的问题", asset.text)
+        self.assertIn("转写后自动回答", asset.text)
 
     def test_complete_workflow(self):
         primary, fallback = self.configure()
