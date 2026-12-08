@@ -111,6 +111,7 @@ small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
 .bank-entry summary { cursor:pointer; color:var(--ink); font-weight:600; }
 .bank-entry ul { margin:7px 0 0; padding-inline-start:20px; }
 .bank-source { margin-top:10px; color:var(--muted); font-size:12px; }
+.model-chat-options:not([hidden]) { display:grid; gap:13px; }
 .live { display:grid; grid-template-columns:minmax(205px,1fr) minmax(240px,1.6fr) minmax(165px,.75fr); border-block:1px solid var(--line); background:#fff; }
 .live-pane { padding:15px; min-width:0; }
 .live-pane + .live-pane { border-left:1px solid var(--line); }
@@ -125,6 +126,7 @@ small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
 .audio-capture h3 { font-size:14px; }
 .audio-options { display:grid; gap:8px; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .audio-capture .actions { margin-top:8px; }
+.audio-auto { margin-top:9px; }
 .audio-text { margin-top:8px; max-height:140px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.5; }
 .audio-text:empty { display:none; }
 .output { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.75; margin-top:10px; }

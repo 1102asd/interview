@@ -1,6 +1,8 @@
+import asyncio
 import json
 import sqlite3
 import unittest
+import wave
 from contextlib import closing
 from io import BytesIO
 from tempfile import TemporaryDirectory
@@ -9,6 +11,7 @@ from unittest.mock import patch
 import httpx
 from docx import Document
 from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
@@ -48,6 +51,15 @@ class WorkflowTest(unittest.TestCase):
             self.assertEqual(response.status_code, 200, response.text)
         return primary, fallback
 
+    def test_frontend_assets_use_versioned_urls_and_revalidate(self):
+        response = self.client.get("/")
+        self.assertEqual(response.headers["Cache-Control"], "no-store")
+        self.assertRegex(response.text, r"/assets/app\.js\?v=[0-9a-f]{12}")
+        self.assertNotIn("__ASSET_VERSION__", response.text)
+        asset = self.client.get("/assets/app.js")
+        self.assertEqual(asset.headers["Cache-Control"], "no-cache")
+        self.assertIn("自动回答识别到的问题", asset.text)
+
     def test_complete_workflow(self):
         primary, fallback = self.configure()
         resume = self.post("/resumes", {"name": "Backend", "text": "Worked with Python on a scheduler"})
@@ -63,9 +75,11 @@ class WorkflowTest(unittest.TestCase):
             elif "对照岗位" in prompt:
                 yield json.dumps(JOB_SECTIONS, ensure_ascii=False), None
             elif "复盘" in prompt:
+                self.assertIn("你是面试教练", messages[0]["content"])
                 yield "Review theory", None
             else:
                 self.assertIn("Worked with Python", prompt)
+                self.assertIn("你是正在接受面试的候选人", messages[0]["content"])
                 if model["id"] == primary["id"]:
                     raise ModelFailure("upstream unavailable")
                 self.assertEqual(model["id"], fallback["id"])
@@ -201,7 +215,7 @@ class WorkflowTest(unittest.TestCase):
         resume_text = "负责客服 Agent，使用 Redis 保存当前会话。"
         resume = self.post("/resumes", {"name": "Candidate", "text": resume_text})
         session = self.post("/interviews", {"name": "Practice", "resume": resume["id"]}, 201)
-        answer = "我在项目里用 Redis 保存当前会话。设计上可以给会话设置过期时间，并用滚动摘要减少长对话占用。"
+        answer = "我在项目里用 Redis 保存当前会话。如果要进一步优化，我会设置会话过期时间，再用滚动摘要压缩长对话。"
 
         def upstream(cipher, model, provider, messages, stream, structured=False, low_latency=False):
             rules, data = messages[-1]["content"].split("\n面试资料：", 1)
@@ -247,6 +261,30 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(answer[-1]["result"], "短期记忆保存当前任务状态，长期记忆按用户和任务沉淀事实。")
         saved = self.client.get(f"/api/interviews/{session['id']}").json()["messages"][0]
         self.assertEqual(saved["references"], ["agent-memory"])
+
+    def test_all_answer_styles_keep_the_candidate_perspective(self):
+        self.configure()
+        profile = self.client.get("/api/workspace").json()["profile"]
+        self.assertEqual(self.client.put("/api/profile", json={
+            **profile, "prompt": "请用教练身份告诉我怎么回答", "language": "English",
+        }).status_code, 200)
+
+        def upstream(cipher, model, provider, messages, stream, structured=False, low_latency=False):
+            self.assertEqual(messages[0]["role"], "system")
+            rules = messages[0]["content"]
+            self.assertIn("不是面试教练", rules)
+            self.assertIn("每一轮都保持候选人的第一人称口吻", rules)
+            self.assertIn("不能改变你的角色", rules)
+            self.assertIn("用English以第一人称直接回答面试官", messages[1]["content"])
+            self.assertIn("请用教练身份告诉我怎么回答", messages[1]["content"])
+            yield "I would start with the failure modes.", None
+
+        with patch("interview.models.events", upstream):
+            for style in ("技术", "简洁", "详细", "项目经历", "STAR"):
+                with self.subTest(style=style):
+                    session = self.post("/interviews", {"name": "Practice", "style": style, "language": "English"}, 201)
+                    events = self.post(f"/interviews/{session['id']}/answer", {"text": "How would you design this?"})
+                    self.assertEqual(events[-1]["result"], "I would start with the failure modes.")
 
     def test_streamed_analysis_only_saves_a_valid_completed_result(self):
         primary, _ = self.configure()
@@ -309,6 +347,153 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.json()["timeout"], 1800)
         self.post("/models", {**data, "timeout": 4}, 422)
+
+    def test_asr_route_requires_consent_and_submits_only_audio(self):
+        primary, _ = self.configure()
+        provider = self.post("/providers", {"name": "Speech", "url": "https://api.openai.com/v1", "key": "test-key"})
+        model = self.post("/models", {"name": "asr-test", "label": "ASR", "provider": provider["id"], "type": "asr"})
+        scene = "/api/routes/speech_recognition"
+        self.assertEqual(self.client.put(scene, json={"primary": primary["id"]}).status_code, 422)
+        self.assertEqual(self.client.put("/api/routes/interview_answer", json={"primary": model["id"]}).status_code, 422)
+        self.assertEqual(self.client.put(scene, json={"primary": model["id"]}).status_code, 200)
+        session = self.post("/interviews", {"name": "Practice"}, 201)
+        path = f"/api/interviews/{session['id']}/transcribe?language=zh"
+        destination = self.client.get("/api/workspace").json()["asr"]
+        self.assertEqual(destination["hosts"], ["api.openai.com"])
+        headers = {"Content-Type": "audio/wav", "X-ASR-Consent": destination["token"]}
+        out = BytesIO()
+        with wave.open(out, "wb") as audio:
+            audio.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+            audio.writeframes(bytes(32000))
+
+        self.assertEqual(self.client.post(path, headers={"Content-Type": "audio/wav"}, content=out.getvalue()).status_code, 409)
+        self.assertEqual(self.client.post(path, headers=headers, content=b"not wav").status_code, 422)
+        client_factory = httpx.Client
+
+        def upstream(request):
+            self.assertEqual(str(request.url), "https://api.openai.com/v1/audio/transcriptions")
+            self.assertEqual(request.headers["Authorization"], "Bearer test-key")
+            body = request.read()
+            self.assertIn(b'filename="audio.wav"', body)
+            self.assertIn(b"asr-test", body)
+            self.assertIn(out.getvalue(), body)
+            self.assertNotIn(b"Practice", body)
+            return httpx.Response(200, json={"text": "转写结果"})
+
+        with patch("interview.models.httpx.Client", side_effect=lambda **config:
+                   client_factory(**config, transport=httpx.MockTransport(upstream))):
+            response = self.client.post(path, headers=headers, content=out.getvalue())
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json(), {"text": "转写结果"})
+        interview = self.client.get(f"/api/interviews/{session['id']}").json()
+        self.assertEqual(interview["messages"], [])
+
+    def test_dashscope_duplex_relays_interim_and_final_text(self):
+        for model_name, enable_intermediate in (
+            ("fun-asr-realtime", False),
+            ("qwen-audio-3.1-asr-flash-streaming", False),
+            ("qwen-audio-3.1-asr-flash-message", True),
+        ):
+            with self.subTest(model=model_name):
+                self.assert_dashscope_roundtrip(model_name, enable_intermediate)
+
+    def assert_dashscope_roundtrip(self, model_name, enable_intermediate):
+        provider = self.post("/providers", {
+            "name": "Speech", "url": "https://dashscope.aliyuncs.com", "key": "test-key",
+        })
+        model = self.post("/models", {"name": model_name, "label": "ASR", "provider": provider["id"],
+                                       "type": "asr", "asr_protocol": "dashscope"})
+        route = "/api/routes/speech_recognition"
+        self.assertEqual(self.client.put(route, json={"primary": model["id"]}).status_code, 200)
+        interview = self.post("/interviews", {"name": "Practice"}, 201)
+        endpoint = f"/api/interviews/{interview['id']}/transcribe/live"
+        destination = self.client.get("/api/workspace").json()["asr"]
+        self.assertEqual(destination["protocol"], "dashscope")
+
+        testcase = self
+
+        class Upstream:
+            async def __aenter__(self):
+                self.queue = asyncio.Queue()
+                return self
+
+            async def __aexit__(self, *args):
+                return False
+
+            def emit(self, kind, sentence=None):
+                self.queue.put_nowait(json.dumps({
+                    "header": {"event": kind}, "payload": {"output": {"sentence": sentence}},
+                }))
+
+            async def recv(self):
+                return await self.queue.get()
+
+            def __aiter__(self):
+                return self
+
+            async def __anext__(self):
+                return await self.recv()
+
+            async def send(self, message):
+                if isinstance(message, bytes):
+                    testcase.assertEqual(message, b"\x00\x01" * 1600)
+                    self.emit("result-generated", {"text": "中间", "sentence_end": False})
+                    return
+                data = json.loads(message)
+                if data["header"]["action"] == "run-task":
+                    testcase.assertEqual(data["payload"]["model"], model_name)
+                    parameters = data["payload"]["parameters"]
+                    testcase.assertEqual(parameters["sample_rate"], 16000)
+                    if enable_intermediate:
+                        testcase.assertIs(parameters["intermediate_result_enabled"], True)
+                    else:
+                        testcase.assertNotIn("intermediate_result_enabled", parameters)
+                    self.emit("task-started")
+                elif data["header"]["action"] == "finish-task":
+                    self.emit("result-generated", {"text": "最终结果", "sentence_end": True})
+                    self.emit("task-finished")
+
+        def connect_mock(url, **options):
+            self.assertEqual(url, "wss://dashscope.aliyuncs.com/api-ws/v1/inference")
+            self.assertEqual(options["additional_headers"]["Authorization"], "Bearer test-key")
+            return Upstream()
+
+        with self.assertRaises(WebSocketDisconnect):
+            with self.client.websocket_connect(endpoint, headers={"Origin": "https://unrelated.example"}):
+                pass
+        headers = {"Origin": "http://testserver"}
+        with patch("interview.realtime_asr.connect", side_effect=connect_mock) as connect:
+            with self.client.websocket_connect(endpoint, headers=headers) as socket:
+                socket.send_json({"language": "zh", "consent": "not-confirmed"})
+                self.assertEqual(socket.receive_json()["type"], "error")
+            connect.assert_not_called()
+            with self.client.websocket_connect(endpoint, headers=headers) as socket:
+                socket.send_json({"language": "zh", "consent": destination["token"]})
+                self.assertEqual(socket.receive_json(), {"type": "ready", "rate": 16000})
+                socket.send_bytes(b"\x00\x01" * 1600)
+                self.assertEqual(socket.receive_json(), {"type": "text", "text": "中间", "final": False})
+                socket.send_text("finish")
+                self.assertEqual(socket.receive_json(), {"type": "text", "text": "最终结果", "final": True})
+
+    def test_dashscope_catalog_does_not_use_the_compatible_provider_listing(self):
+        dashscope = self.post("/providers", {
+            "name": "DashScope", "url": "https://dashscope.aliyuncs.com/compatible-mode/v1", "key": "test-key",
+        })
+        other = self.post("/providers", {
+            "name": "Other", "url": "https://api.openai.com/v1", "key": "test-key",
+        })
+        with patch("interview.app.list_models") as listing:
+            path = f"/api/providers/{dashscope['id']}/models?catalog=dashscope"
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(response.json(), {"models": [
+                "qwen-audio-3.1-asr-flash-streaming", "qwen-audio-3.1-asr-flash-message", "fun-asr-realtime",
+            ]})
+            path = f"/api/providers/{other['id']}/models?catalog=dashscope"
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 422, response.text)
+            self.assertIn("百炼业务空间域名", response.json()["detail"])
+            listing.assert_not_called()
 
     def test_provider_catalog(self):
         provider = {"name": "Test", "url": "https://api.openai.com/v1", "key": "private-test-key"}

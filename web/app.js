@@ -23,6 +23,8 @@ const field = (label, name, value="", config={}) => `<label class="field"><span>
 const options = (items, selected) => items.map(([value,label]) => `<option value="${esc(value)}" ${value === selected ? "selected" : ""}>${esc(label)}</option>`).join("");
 const select = (label, name, items, selected, empty) => `<label class="field"><span>${label}</span><select name="${name}">${options(empty !== undefined ? [["",empty], ...items] : items, selected)}</select></label>`;
 const picks = (kind, label="name") => state.data[kind].map(item => [item.id, item[label]]);
+const modelPicks = (type="chat") => state.data.models.filter(item => (item.type || "chat") === type)
+  .map(item => [item.id,item.label]);
 const pairs = values => values.map(value => [value, value]);
 const check = (label, name, checked) => `<label class="check"><input type="checkbox" name="${name}" ${checked ? "checked" : ""}>${label}</label>`;
 const formBody = form => Object.fromEntries(new FormData(form));
@@ -224,7 +226,7 @@ function bank() {
 }
 
 function modelPage() {
-  const {providers,models,scenes,routes} = state.data;
+  const {providers,scenes,routes} = state.data;
   const tabs = [["providers","供应商"],["models","模型"],["routes","业务路由"],["test","Playground"]];
   let panel;
   if (state.tab === "providers" || state.tab === "models") {
@@ -233,21 +235,23 @@ function modelPage() {
     const label = provider ? "供应商" : "模型";
     panel = box(label, state.data[kind].length ? `<div class="collection">${state.data[kind].map(item => `<article class="resource compact">
       <div class="resource-top"><span class="record-icon">${icon("cpu")}</span><span><strong>${esc(provider ? item.name : item.label)}</strong>
-      <small>${esc(provider ? item.url : `${find("providers",item.provider)?.name} · ${item.name}`)}</small></span>
+      <small>${esc(provider ? item.url : `${find("providers",item.provider)?.name} · ${item.name} · ${item.asr_protocol === "dashscope" ? "百炼实时" : item.type === "asr" ? "语音转写" : "文本对话"}`)}</small></span>
       <span class="status ${item.enabled ? "active" : ""}">${item.enabled ? "已启用" : "已禁用"}</span></div>
-      <div class="actions">${button("编辑",`edit:${kind}:${item.id}`)}${provider ? "" : button("测试",`test:${item.id}`,"quiet")}
+      <div class="actions">${button("编辑",`edit:${kind}:${item.id}`)}${provider || item.type === "asr" ? "" : button("测试",`test:${item.id}`,"quiet")}
       ${button("删除",`delete:${kind}:${item.id}`,"quiet danger")}</div></article>`).join("")}</div>` :
       empty("cpu",`暂无${label}`,provider ? "OpenAI Compatible · Chat Completions" : `${providers.length} 个可配置供应商`),
       button(`新增${label}`,`new:${kind}`,"primary","plus"));
   } else if (state.tab === "routes") {
-    panel = box("场景路由", `<div class="routes">${Object.entries(scenes).map(([scene,label]) =>
-      `<form class="route" data-form="route" data-id="${scene}"><strong>${label}<small>${scene}</small></strong>
-      ${select("主模型","primary",picks("models","label"),routes[scene]?.primary,"未配置")}
-      ${select("备用模型","fallback",picks("models","label"),routes[scene]?.fallback,"无备用")}
-      <button class="btn" ${models.length ? "" : "disabled"}>保存</button></form>`).join("")}</div>`);
+    panel = box("场景路由", `<div class="routes">${Object.entries(scenes).map(([scene,label]) => {
+      const choices = modelPicks(scene === "speech_recognition" ? "asr" : "chat");
+      return `<form class="route" data-form="route" data-id="${scene}"><strong>${label}<small>${scene}</small></strong>
+      ${select("主模型","primary",choices,routes[scene]?.primary,"未配置")}
+      ${select("备用模型","fallback",choices,routes[scene]?.fallback,"无备用")}
+      <button class="btn" ${choices.length ? "" : "disabled"}>保存</button></form>`;
+    }).join("")}</div>`);
   } else {
-    panel = box("模型测试", models.length ? `<form class="playground" data-form="test">
-      ${select("模型","model",picks("models","label"),state.testModel)}
+    panel = box("模型测试", modelPicks().length ? `<form class="playground" data-form="test">
+      ${select("模型","model",modelPicks(),state.testModel)}
       ${field("测试 Prompt","text","请用一句话介绍你自己。",{area:4,required:true,max:6000})}
       <div><button class="btn primary">${icon("arrow")}发送</button></div>
       <div id="play-result" class="output" aria-live="polite"></div></form>` : empty("cpu","暂无可测试模型","添加文本对话模型后可发起请求。"));
@@ -279,10 +283,12 @@ function live(item) {
     ${active ? `<section id="interview-audio" class="audio-capture" aria-label="音频转写">
        <div class="pane-title"><h3>音频转写</h3><span data-audio-status role="status"></span></div>
        <div class="audio-options">
+         <label class="field"><span>转写方式</span><select data-audio-mode><option value="local">浏览器本机</option><option value="server">服务端 ASR</option></select></label>
          <label class="field"><span>音频来源</span><select data-audio-source><option value="microphone">麦克风</option><option value="tab">会议标签页音频</option></select></label>
          <label class="field"><span>转写语言</span><select data-audio-language><option value="zh-CN">中文</option><option value="en-US">English</option></select></label>
        </div>
        <div class="actions">${button("开始转写","audio-start")}${button("停止","audio-stop")}${button("填入问题","audio-use","quiet")}</div>
+       <label class="check audio-auto"><input type="checkbox" data-audio-auto>自动回答识别到的问题</label>
        <div class="audio-text" data-audio-text aria-label="转写结果"></div>
      </section>` : ""}
     ${!ended ? `<form data-form="answer" class="ask">${field("手动输入问题","text","",{area:3,required:true,max:6000,placeholder:"输入面试问题"})}
@@ -301,6 +307,7 @@ function live(item) {
 
 function render() {
   const activeInterview = state.data && state.page === "interviews" && state.item?.status === "active" ? state.item : null;
+  interviewAudio.setDestination(state.data?.asr || null);
   interviewAudio.selectInterview(activeInterview?.id || null,activeInterview?.language);
   if (!state.data) { app.innerHTML = auth(); return; }
   const content = {home, resumes:()=>collection("resumes"), jobs:()=>collection("jobs"), bank, models:modelPage, profile,
@@ -337,14 +344,18 @@ function edit(kind, id, jobId) {
   } else if (kind === "models") {
     if (!state.data.providers.length) { state.tab = "providers"; render(); flash("请先添加供应商",true); return; }
     fields = select("供应商","provider",picks("providers"),item.provider) +
-      `<div class="model-catalog">${button("获取供应商模型","fetch-models","","cpu")}
+      select("模型类型","type",[["chat","文本对话"],["asr","语音转写（ASR）"]],item.type || "chat") +
+      `<div class="model-asr-options" ${item.type === "asr" ? "" : "hidden"}>${select("转写协议","asr_protocol",
+        [["http","OpenAI 兼容 · 分段上传"],["dashscope","阿里云百炼 · 实时 WebSocket"]],item.asr_protocol || "http")}</div>` +
+      `<div class="model-catalog">${button(item.asr_protocol === "dashscope" ? "查看百炼实时模型" : "获取供应商模型","fetch-models","","cpu")}
        <div data-catalog-picker></div><p data-catalog-status class="muted" role="status"></p></div>` +
       field("API 模型名称","name",item.name,{required:true,placeholder:"从供应商列表选择，或手动输入模型 ID"}) +
       field("显示名称","label",item.label,{required:true,max:100}) + check("启用模型","enabled",item.enabled ?? true) +
+      `<div class="model-chat-options" ${item.type === "asr" ? "hidden" : ""}>` +
       check("供应商支持流式响应","stream",item.stream ?? true) +
       select("Token 参数","token_parameter",pairs(["max_tokens","max_completion_tokens"]),item.token_parameter) +
       field("最大输出 Token","max_tokens",item.max_tokens ?? 1800,{type:"number",required:true,extra:'min="64" max="32000"'}) +
-      field("Temperature","temperature",item.temperature,{type:"number",extra:'min="0" max="2" step="0.1"'}) +
+      field("Temperature","temperature",item.temperature,{type:"number",extra:'min="0" max="2" step="0.1"'}) + "</div>" +
       field("超时（秒）","timeout",item.timeout ?? 30,{type:"number",required:true,extra:'min="5"'});
   } else {
     const job = find("jobs",jobId);
@@ -352,7 +363,7 @@ function edit(kind, id, jobId) {
       select("岗位","job",picks("jobs"),jobId,"不关联岗位") +
       select("简历","resume",picks("resumes"),job?.resume || p.default_resume,"随岗位或不关联") +
       select("回答语言","language",pairs(languages),p.language) + select("回答风格","style",pairs(styles),p.style) +
-      select("回答模型","override",picks("models","label"),"","使用场景路由");
+      select("回答模型","override",modelPicks(),"","使用场景路由");
   }
   const title = {resumes:"简历",jobs:"岗位",providers:"供应商",models:"模型",interviews:"面试"}[kind];
   showDialog(`${id ? "编辑" : "新增"}${title}`,`<form class="dialog-body" data-form="save" data-kind="${kind}" data-id="${id || ""}">${fields}
@@ -366,10 +377,13 @@ function displayAnalysis(value) {
   return esc(value === "" ? "未记录" : value);
 }
 
+const dashscopeCatalog = form => form.elements.type.value === "asr" && form.elements.asr_protocol.value === "dashscope";
+
 async function fetchProviderModels(control) {
   const form = control.form;
   const request = ++catalogRequest;
   const provider = form.elements.provider.value;
+  const dashscope = dashscopeCatalog(form);
   const picker = form.querySelector("[data-catalog-picker]");
   const status = form.querySelector("[data-catalog-status]");
   const current = () => request === catalogRequest && editor.open && form.isConnected;
@@ -377,14 +391,16 @@ async function fetchProviderModels(control) {
   picker.replaceChildren();
   status.textContent = "正在读取模型列表…";
   try {
-    const {models} = await api(`/providers/${encodeURIComponent(provider)}/models`);
+    const {models} = await api(`/providers/${encodeURIComponent(provider)}/models${dashscope ? "?catalog=dashscope" : ""}`);
     if (!current()) return;
     if (!models.length) {
       status.textContent = "供应商未返回可选模型，可手动输入模型 ID。";
       return;
     }
-    picker.innerHTML = select("供应商模型","catalog_model",pairs(models),"","请选择模型");
-    status.textContent = `找到 ${models.length} 个模型。文本对话兼容性可在 Playground 验证。`;
+    picker.innerHTML = select(dashscope ? "百炼实时模型" : "供应商模型","catalog_model",pairs(models),
+      form.elements.name.value,"请选择模型");
+    status.textContent = dashscope ? "百炼实时预设，实际可用性取决于账号权限与地域。" :
+      `供应商通用目录返回 ${models.length} 个模型，未验证模型能力。`;
   } catch (error) {
     if (current()) status.textContent = `${error.message}。也可手动输入模型 ID。`;
   } finally {
@@ -449,7 +465,7 @@ async function runAnalysis(kind,id) {
   }
 }
 
-async function runAI(action, data, target, refreshItem=true) {
+async function runAI(action, data, target, refreshItem=true, preserveDraft=false) {
   const oldOutput = target.textContent;
   const title = document.querySelector("#question-title");
   const oldTitle = title?.textContent;
@@ -464,7 +480,11 @@ async function runAI(action, data, target, refreshItem=true) {
       state.item = await api(`/interviews/${state.item.id}`);
       state.selectedTurn = null;
       await refresh();
+      const input = '[data-form="answer"] textarea';
+      const draft = preserveDraft ? document.querySelector(input)?.value : "";
       render();
+      const nextInput = draft && document.querySelector(input);
+      if (nextInput) nextInput.value = draft;
     } else {
       const usage = result.usage;
       target.textContent += `\n\n${result.model} · 首段 ${result.first_ms ?? "—"} ms · 总耗时 ${result.elapsed_ms} ms` +
@@ -481,18 +501,35 @@ async function runAI(action, data, target, refreshItem=true) {
     controls.forEach(control => control.disabled = false);
     const desired = `${state.page}${state.item ? `/${state.item.id}` : ""}`;
     if (location.hash && location.hash.slice(1) !== desired && state.data) navigate();
+    else if (action.endsWith("/answer")) answerAudioQuestion();
   }
 }
+
+async function answerAudioQuestion() {
+  const item = state.item;
+  if (!state.data || state.busy || item?.status !== "active" || location.hash !== `#interviews/${item.id}`) return;
+  if (document.querySelector('[data-form="answer"] textarea')?.value.trim()) return;
+  const target = document.querySelector("#live-result");
+  if (!target) return;
+  const text = interviewAudio.takeQuestion();
+  if (!text) return;
+  interviewAudio.markSubmitted(text);
+  try {
+    await runAI(`/interviews/${item.id}/answer`,{text},target,true,true);
+  } catch (error) { flash(error.message,true); }
+}
+
+interviewAudio.onQuestion(answerAudioQuestion);
 
 document.addEventListener("click", async event => {
   const control = event.target.closest("[data-action]");
   if (!control || control.disabled) return;
   const [action,kind,id] = control.dataset.action.split(":");
-  if (action === "audio-stop") { interviewAudio.stop(); return; }
+  if (action === "audio-stop") { interviewAudio.finish(); return; }
   if (action === "audio-start") { await interviewAudio.start(); return; }
   if (action === "audio-use") {
     const input = document.querySelector('[data-form="answer"] textarea');
-    if (input) { input.value = interviewAudio.text().trim(); input.focus(); }
+    if (input) { input.value = interviewAudio.questionText(); input.focus(); }
     return;
   }
   if (state.busy) return;
@@ -551,6 +588,7 @@ document.addEventListener("submit", async event => {
         if (kind === "models") {
           data.stream = Boolean(data.stream);
           data.temperature = data.temperature === "" ? null : Number(data.temperature);
+          if (data.type !== "asr") data.asr_protocol = "http";
         }
         const item = await api(`/${kind}${id ? `/${id}` : ""}`,id ? "PUT" : "POST",data);
         const key = analysisKey(kind,id);
@@ -565,7 +603,9 @@ document.addEventListener("submit", async event => {
         await api(`/routes/${id}`,data.primary ? "PUT" : "DELETE",data.primary ? data : undefined);
         await refresh(); render(); flash("路由已保存"); break;
       case "style": state.item = await api(`/interviews/${state.item.id}`,"PATCH",data); render(); flash("风格已更新"); break;
-      case "answer": await runAI(`/interviews/${state.item.id}/answer`,data,document.querySelector("#live-result")); break;
+      case "answer":
+        interviewAudio.markSubmitted(data.text);
+        await runAI(`/interviews/${state.item.id}/answer`,data,document.querySelector("#live-result")); break;
       case "test": await runAI(`/models/${data.model}/test`,{text:data.text},document.querySelector("#play-result"),false); break;
       case "bank":
         state.bankQuery = data.q.trim();
@@ -581,17 +621,31 @@ document.addEventListener("submit", async event => {
 editor.addEventListener("change", async event => {
   const form = event.target.form;
   if (form?.dataset.kind === "models") {
-    if (event.target.name === "provider") {
+    if (event.target.name === "type") {
+      form.querySelector(".model-chat-options").hidden = event.target.value === "asr";
+      form.querySelector(".model-asr-options").hidden = event.target.value !== "asr";
+    }
+    if (["provider","type","asr_protocol"].includes(event.target.name)) {
       ++catalogRequest;
       form.querySelector("[data-catalog-picker]").replaceChildren();
       form.querySelector("[data-catalog-status]").textContent = "";
-      form.querySelector('[data-action="fetch-models"]').disabled = false;
+      const control = form.querySelector('[data-action="fetch-models"]');
+      const dashscope = dashscopeCatalog(form);
+      control.lastChild.textContent = dashscope ? "查看百炼实时模型" : "获取供应商模型";
+      control.disabled = false;
+      if (event.target.name !== "provider" && form.dataset.catalogSelected === form.elements.name.value) {
+        if (form.elements.label.value === form.elements.name.value.slice(0,100)) form.elements.label.value = "";
+        form.elements.name.value = "";
+        delete form.dataset.catalogSelected;
+      }
+      if (dashscope) await fetchProviderModels(control);
     } else if (event.target.name === "catalog_model" && event.target.value) {
       const {name,label} = form.elements;
       if (!label.value.trim() || label.value === name.value.slice(0,100)) {
         label.value = event.target.value.slice(0,100);
       }
       name.value = event.target.value;
+      form.dataset.catalogSelected = event.target.value;
     }
     return;
   }
@@ -611,6 +665,14 @@ editor.addEventListener("change", async event => {
 document.addEventListener("change", event => {
   if (event.target.matches("[data-audio-source]")) interviewAudio.controls("source",event.target.value);
   else if (event.target.matches("[data-audio-language]")) interviewAudio.controls("language",event.target.value);
+  else if (event.target.matches("[data-audio-mode]")) interviewAudio.controls("mode",event.target.value);
+  else if (event.target.matches("[data-audio-auto]")) {
+    const enabled = event.target.checked && window.confirm("自动回答会把识别到的问句发送给当前回答模型。确认面试规则允许，并开启自动回答？");
+    interviewAudio.setAutomatic(enabled);
+  }
+});
+document.addEventListener("input", event => {
+  if (event.target.matches('[data-form="answer"] textarea') && !event.target.value.trim()) answerAudioQuestion();
 });
 window.addEventListener("hashchange", () => {
   if (location.hash !== `#interviews/${state.item?.id}`) interviewAudio.selectInterview(null);
