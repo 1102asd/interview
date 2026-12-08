@@ -132,6 +132,7 @@ small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
 .audio-options { display:grid; gap:8px; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .audio-capture .actions { margin-top:8px; }
 .audio-auto { margin-top:9px; }
+.audio-disclosure { margin-top:5px; overflow-wrap:anywhere; }
 .audio-text { margin-top:8px; max-height:140px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.5; }
 .audio-text:empty { display:none; }
 .output { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.75; margin-top:10px; }

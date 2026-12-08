@@ -318,8 +318,9 @@ function live(item) {
          <label class="field"><span>音频来源</span><select data-audio-source><option value="microphone">麦克风</option><option value="tab">会议标签页音频</option></select></label>
          <label class="field"><span>转写语言</span><select data-audio-language><option value="zh-CN">中文</option><option value="en-US">English</option></select></label>
        </div>
-       <div class="actions">${button("开始转写","audio-start")}${button("停止","audio-stop")}${button("填入问题","audio-use","quiet")}</div>
        <label class="check audio-auto"><input type="checkbox" data-audio-auto>转写后自动回答</label>
+       <p class="muted audio-disclosure" data-audio-disclosure hidden></p>
+       <div class="actions">${button("开始转写","audio-start")}${button("停止","audio-stop")}${button("填入问题","audio-use","quiet")}</div>
        <div class="audio-text" data-audio-text aria-label="转写结果"></div>
      </section>` : ""}
     ${!ended ? `<form data-form="answer" class="ask">${field("手动输入问题","text","",{area:3,required:true,max:6000,placeholder:"输入面试问题"})}
@@ -704,10 +705,7 @@ document.addEventListener("change", event => {
   if (event.target.matches("[data-audio-source]")) interviewAudio.controls("source",event.target.value);
   else if (event.target.matches("[data-audio-language]")) interviewAudio.controls("language",event.target.value);
   else if (event.target.matches("[data-audio-mode]")) interviewAudio.controls("mode",event.target.value);
-  else if (event.target.matches("[data-audio-auto]")) {
-    const enabled = event.target.checked && window.confirm("自动回答会把定稿的转写发送给当前回答模型。确认面试规则允许，并开启自动回答？");
-    interviewAudio.setAutomatic(enabled);
-  }
+  else if (event.target.matches("[data-audio-auto]")) interviewAudio.setAutomatic(event.target.checked);
 });
 document.addEventListener("input", event => {
   if (event.target.matches('[data-form="answer"] textarea') && !event.target.value.trim()) answerAudioQuestion();

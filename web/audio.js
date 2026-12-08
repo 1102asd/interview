@@ -17,6 +17,7 @@ const interviewAudio = (() => {
   let onQuestion = () => {};
   const AudioEngine = window.AudioContext;
   const maxLength = 6000;
+  const settleDelay = 1400;
   const text = () => interim || transcript;
   const questionText = () => transcript;
   const keyFor = value => value.toLowerCase().replace(/[\s\p{P}]+/gu,"");
@@ -25,14 +26,40 @@ const interviewAudio = (() => {
     lastSubmittedAt = Date.now();
     if (keyFor(pending) === lastSubmitted) pending = "";
   }
-  function finalText(value) {
+  function finalText(value, submit=true) {
     if (!value.trim()) return;
     transcript = value.trim().slice(0,maxLength);
     interim = "";
     const repeated = keyFor(transcript) === lastSubmitted && Date.now() - lastSubmittedAt < 12000;
-    if (automatic && request && !request.finishTimer && !repeated) {
+    if (submit && automatic && request && !request.finishTimer && !repeated) {
       pending = transcript;
       onQuestion();
+      return true;
+    }
+    return false;
+  }
+
+  function liveText(active, value, final) {
+    if (typeof value !== "string" || !value.trim()) return;
+    const previous = interim;
+    const key = keyFor(value);
+    const promoted = active.promoted;
+    const sameUtterance = promoted && key && (key.startsWith(promoted) || promoted.startsWith(key));
+    if (final) {
+      clearTimeout(active.settleTimer);
+      const submitted = sameUtterance && active.promotedSubmitted;
+      active.promoted = "";
+      finalText(value,!submitted);
+    } else {
+      interim = value;
+      if (value === previous || sameUtterance) return;
+      clearTimeout(active.settleTimer);
+      active.settleTimer = setTimeout(() => {
+        if (request !== active || active.finishTimer || interim !== value) return;
+        active.promoted = key;
+        active.promotedSubmitted = finalText(value);
+        update();
+      },settleDelay);
     }
   }
   const recognition = () => window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -51,6 +78,11 @@ const interviewAudio = (() => {
     panel.querySelector("[data-audio-language]").value = language;
     panel.querySelector("[data-audio-mode]").value = mode;
     panel.querySelector("[data-audio-auto]").checked = automatic;
+    const disclosure = panel.querySelector("[data-audio-disclosure]");
+    const hosts = (request?.destination || destination)?.hosts;
+    const transfer = mode === "server" && hosts?.length ? `音频接收方：${hosts.join("、")}。` : "";
+    disclosure.textContent = `${transfer}${automatic ? "定稿转写会发送给当前回答模型。" : ""}`;
+    disclosure.hidden = !disclosure.textContent;
     panel.querySelector("[data-audio-source]").disabled = Boolean(request);
     panel.querySelector("[data-audio-language]").disabled = Boolean(request);
     panel.querySelector("[data-audio-mode]").disabled = Boolean(request);
@@ -73,6 +105,7 @@ const interviewAudio = (() => {
       try { active.recognizer?.abort(); } catch { /* Already stopped. */ }
       active.abort?.abort();
       clearTimeout(active.finishTimer);
+      clearTimeout(active.settleTimer);
       active.socket?.close();
       if (active.node) active.node.port.onmessage = null;
       active.context?.close().catch(() => {});
@@ -88,11 +121,11 @@ const interviewAudio = (() => {
     owner = id;
     transcript = "";
     interim = "";
-    automatic = false;
     lastSubmitted = "";
     lastSubmittedAt = 0;
     source = "microphone";
     mode = localSupported() ? "local" : "server";
+    automatic = mode === "server";
     language = preferredLanguage === "English" ? "en-US" : "zh-CN";
     update();
   }
@@ -180,8 +213,7 @@ const interviewAudio = (() => {
         input.connect(node).connect(context.destination);
         status = "正在实时转写";
       } else if (result.type === "text") {
-        if (result.final && result.text) finalText(result.text);
-        else interim = result.text;
+        liveText(active,result.text,result.final);
       }
       update();
     };
@@ -193,6 +225,7 @@ const interviewAudio = (() => {
     const active = request;
     if (!active?.node || active.socket?.readyState !== WebSocket.OPEN) { stop(); return; }
     if (active.finishTimer) return;
+    clearTimeout(active.settleTimer);
     active.finishTimer = setTimeout(() => { if (request === active) stop(); }, 11000);
     active.socket.send("finish");
     release(active.stream);
@@ -203,7 +236,6 @@ const interviewAudio = (() => {
   async function start() {
     if (!supported() || !owner || request) return;
     const remote = mode === "server";
-    if (remote && !window.confirm(`音频将发送到远程服务并转交以下转写供应商：${destination.hosts.join("、")}。确认已取得必要授权并开始采集？`)) return;
     const active = {owner, destination};
     request = active;
     transcript = "";
@@ -291,11 +323,15 @@ const interviewAudio = (() => {
     takeQuestion: () => { const question = pending; pending = ""; return question; },
     onQuestion: handler => { onQuestion = handler; },
     setAutomatic: value => { automatic = value; if (!value) pending = ""; update(); },
-    setDestination: value => { destination = value; }, controls: (name,value) => {
+    setDestination: value => { destination = value; update(); }, controls: (name,value) => {
     if (request) return;
     if (name === "source") source = value;
     else if (name === "language") language = value;
-    else if (name === "mode") mode = value;
+    else if (name === "mode" && mode !== value) {
+      mode = value;
+      automatic = mode === "server";
+      pending = "";
+    }
     status = "";
     update();
   }};

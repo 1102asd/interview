@@ -486,7 +486,7 @@ class WorkflowTest(unittest.TestCase):
                         testcase.assertNotIn("intermediate_result_enabled", parameters)
                     self.emit("task-started")
                 elif data["header"]["action"] == "finish-task":
-                    self.emit("result-generated", {"text": "最终结果", "sentence_end": True})
+                    self.emit("result-generated", {"text": "最终结果", "end_time": 2200})
                     self.emit("task-finished")
 
         def connect_mock(url, **options):

@@ -67,6 +67,7 @@ function setup(secure = true, remote = false) {
 async function main() {
   const mic = setup();
   assert.equal(mic.calls.length,0);
+  assert.equal(mic.elements.get("[data-audio-auto]").checked,false);
   await mic.controller.start();
   assert.equal(mic.calls[0][0],"microphone");
   assert.equal(mic.engine().track,mic.audio);
@@ -113,10 +114,10 @@ async function main() {
 
   const remote = setup(true,true);
   remote.controller.setDestination({token:"route-consent",hosts:["example.test"]});
-  remote.browser.confirm = () => false;
-  await remote.controller.start();
+  assert.equal(remote.elements.get("[data-audio-auto]").checked,true);
+  assert.match(remote.elements.get("[data-audio-disclosure]").textContent,/example\.test.*发送给当前回答模型/);
   assert.equal(remote.calls.length,0);
-  remote.browser.confirm = message => { assert.match(message,/example\.test/); return true; };
+  remote.browser.confirm = () => { throw new Error("Unexpected confirmation dialog"); };
   await remote.controller.start();
   assert.equal(remote.calls[0][0],"microphone");
   await remote.worklet().port.onmessage({data:new Int16Array([1,2,3]).buffer});
@@ -126,6 +127,10 @@ async function main() {
   assert.equal(options.headers["X-ASR-Consent"],"route-consent");
   assert.equal(Buffer.from(options.body).subarray(0,4).toString(),"RIFF");
   assert.equal(remote.controller.text().trim(),"服务端结果");
+  assert.equal(remote.controller.takeQuestion(),"服务端结果");
+  remote.controller.setAutomatic(false);
+  await remote.worklet().port.onmessage({data:new Int16Array([1,2,3]).buffer});
+  assert.equal(remote.controller.takeQuestion(),"");
   remote.controller.stop();
   assert.equal(options.signal.aborted,true);
 
@@ -144,7 +149,6 @@ async function main() {
   assert.equal(live.controller.questionText(),"");
   let notifications = 0;
   live.controller.onQuestion(() => ++notifications);
-  live.controller.setAutomatic(true);
   const hear = (text,final) => live.socket().onmessage({data:JSON.stringify({type:"text",text,final})});
   hear("你是谁？",false);
   assert.equal(notifications,0);
@@ -161,6 +165,12 @@ async function main() {
   hear("为什么选 Redis？",true);
   hear("继续。",true);
   assert.equal(live.controller.takeQuestion(),"继续。");
+  hear("说一下问题",false);
+  assert.equal(live.controller.takeQuestion(),"");
+  await new Promise(resolve => setTimeout(resolve,1450));
+  assert.equal(live.controller.takeQuestion(),"说一下问题");
+  hear("说一下问题。",true);
+  assert.equal(live.controller.takeQuestion(),"");
   live.controller.finish();
   assert.equal(live.socket().sent[2],"finish");
   assert.equal(live.audio.stopped,true);

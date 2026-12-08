@@ -82,7 +82,10 @@ async def bridge(browser, cipher, model, provider, language):
                     sentence = event.get("payload", {}).get("output", {}).get("sentence", {})
                     text = sentence.get("text")
                     if isinstance(text, str) and not sentence.get("heartbeat"):
-                        await browser.send_json({"type": "text", "text": text[:6000], "final": sentence.get("sentence_end") is True})
+                        end = sentence.get("sentence_end")
+                        end_time = sentence.get("end_time")
+                        final = end is True or (end is None and type(end_time) is int and end_time >= 0)
+                        await browser.send_json({"type": "text", "text": text[:6000], "final": final})
                 raise ModelFailure("百炼实时转写连接已中断")
 
             sender = asyncio.create_task(send_audio())
