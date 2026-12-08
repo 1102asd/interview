@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const script = fs.readFileSync(require("node:path").join(__dirname, "../web/audio.js"), "utf8");
 
-function setup(secure = true) {
+function setup(secure = true, remote = false) {
   const elements = new Map();
   const panel = {querySelector: key => {
     if (!elements.has(key)) elements.set(key, {});
@@ -17,6 +17,9 @@ function setup(secure = true) {
   const tabStream = {getAudioTracks:()=>[audio], getVideoTracks:()=>[video], getTracks:()=>[audio,video]};
   const calls = [];
   let engine;
+  let worklet;
+  let socket;
+  const browser = {isSecureContext:secure};
   class Recognition {
     static async available(options) {
       assert.equal(options.processLocally,true);
@@ -26,16 +29,39 @@ function setup(secure = true) {
     abort() { this.aborted = true; }
   }
   Recognition.prototype.processLocally = false;
+  browser.SpeechRecognition = remote ? undefined : Recognition;
+  browser.confirm = () => true;
+  browser.AudioContext = class {
+    constructor() {
+      this.sampleRate = 16000;
+      this.audioWorklet = {addModule: async url => assert.equal(url,"/assets/audio-worklet.js")};
+    }
+    async resume() {}
+    async close() {}
+    createMediaStreamSource() { return {connect:node=>node}; }
+  };
+  browser.AudioWorkletNode = class {
+    constructor() { this.port = {}; worklet = this; }
+    connect() {}
+  };
+  class Socket {
+    static OPEN = 1;
+    constructor(url) { this.url = url; this.readyState = Socket.OPEN; this.sent = []; socket = this; }
+    send(message) { this.sent.push(message); }
+    close() { this.closed = true; }
+  }
+  browser.location = {href:"http://localhost:18010/#interviews/first"};
   const media = {
     async getUserMedia(options) { calls.push(["microphone",options]); return micStream; },
     async getDisplayMedia(options) { calls.push(["tab",options]); return tabStream; },
   };
   const controller = vm.runInNewContext(script + "\ninterviewAudio", {
-    window:{isSecureContext:secure,SpeechRecognition:Recognition},
+    window:browser, AbortController, MediaStream:class {}, URL, WebSocket:Socket, setTimeout, clearTimeout,
+    fetch:async (url,options) => { calls.push(["fetch",url,options]); return {ok:true,json:async()=>({text:"服务端结果"})}; },
     navigator:{mediaDevices:media}, document:{querySelector:()=>panel},
   });
   controller.selectInterview("first","中文");
-  return {controller,elements,calls,audio,video,media,micStream,tabStream,engine:()=>engine};
+  return {controller,elements,calls,audio,video,media,micStream,tabStream,engine:()=>engine,browser,worklet:()=>worklet,socket:()=>socket};
 }
 
 async function main() {
@@ -84,7 +110,65 @@ async function main() {
   await insecure.controller.start();
   assert.equal(insecure.calls.length,0);
   assert.equal(insecure.elements.get('[data-action="audio-start"]').disabled,true);
-  console.log("Audio: explicit start, local interim results, selected tab track, release, and secure-context guard passed");
+
+  const remote = setup(true,true);
+  remote.controller.setDestination({token:"route-consent",hosts:["example.test"]});
+  remote.browser.confirm = () => false;
+  await remote.controller.start();
+  assert.equal(remote.calls.length,0);
+  remote.browser.confirm = message => { assert.match(message,/example\.test/); return true; };
+  await remote.controller.start();
+  assert.equal(remote.calls[0][0],"microphone");
+  await remote.worklet().port.onmessage({data:new Int16Array([1,2,3]).buffer});
+  const [kind,url,options] = remote.calls[1];
+  assert.equal(kind,"fetch");
+  assert.equal(url,"/api/interviews/first/transcribe?language=zh");
+  assert.equal(options.headers["X-ASR-Consent"],"route-consent");
+  assert.equal(Buffer.from(options.body).subarray(0,4).toString(),"RIFF");
+  assert.equal(remote.controller.text().trim(),"服务端结果");
+  remote.controller.stop();
+  assert.equal(options.signal.aborted,true);
+
+  const live = setup(true,true);
+  live.controller.setDestination({token:"live-consent",hosts:["dashscope.aliyuncs.com"],protocol:"dashscope"});
+  await live.controller.start();
+  assert.equal(String(live.socket().url),"ws://localhost:18010/api/interviews/first/transcribe/live");
+  live.socket().onopen();
+  assert.deepEqual(JSON.parse(live.socket().sent[0]),{language:"zh",consent:"live-consent"});
+  live.socket().onmessage({data:JSON.stringify({type:"ready",rate:16000})});
+  const pcm = new Int16Array([1,2,3]).buffer;
+  live.worklet().port.onmessage({data:pcm});
+  assert.equal(live.socket().sent[1],pcm);
+  live.socket().onmessage({data:JSON.stringify({type:"text",text:"边说边显示",final:false})});
+  assert.equal(live.controller.text(),"边说边显示");
+  assert.equal(live.controller.questionText(),"");
+  let notifications = 0;
+  live.controller.onQuestion(() => ++notifications);
+  live.controller.setAutomatic(true);
+  const hear = (text,final) => live.socket().onmessage({data:JSON.stringify({type:"text",text,final})});
+  hear("你是谁？",false);
+  assert.equal(notifications,0);
+  hear("你是谁？",true);
+  assert.equal(live.controller.takeQuestion(),"你是谁？");
+  live.controller.markSubmitted("你是谁？");
+  hear("你是谁?",true);
+  assert.equal(live.controller.takeQuestion(),"");
+  hear("我负责介绍一下系统。",true);
+  assert.equal(live.controller.takeQuestion(),"");
+  hear("自我介绍一下吧。",true);
+  assert.equal(live.controller.questionText(),"自我介绍一下吧。");
+  assert.equal(live.controller.takeQuestion(),"自我介绍一下吧。");
+  hear("为什么选 Redis？",true);
+  hear("继续。",true);
+  assert.equal(live.controller.takeQuestion(),"继续。");
+  live.controller.finish();
+  assert.equal(live.socket().sent[2],"finish");
+  assert.equal(live.audio.stopped,true);
+  live.socket().onmessage({data:JSON.stringify({type:"text",text:"最后一句",final:true})});
+  assert.equal(live.controller.takeQuestion(),"");
+  live.socket().onclose();
+  assert.equal(live.controller.text().trim(),"最后一句");
+  console.log("Audio: local recognition, remote WAV, and live PCM with interim/final results passed");
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -8,28 +8,64 @@ const interviewAudio = (() => {
   let status = "";
   let source = "microphone";
   let language = "zh-CN";
+  let mode = "local";
+  let destination = null;
+  let automatic = false;
+  let pending = "";
+  let lastSubmitted = "";
+  let lastSubmittedAt = 0;
+  let onQuestion = () => {};
+  const AudioEngine = window.AudioContext;
   const maxLength = 6000;
-  const text = () => `${transcript}${interim}`.slice(-maxLength);
+  const text = () => interim || transcript;
+  const questionText = () => transcript;
+  const keyFor = value => value.toLowerCase().replace(/[\s\p{P}]+/gu,"");
+  function isQuestion(value) {
+    if (/[?？]$|(?:吗|么|呢)[。！!]*$/.test(value)) return true;
+    if (/^(?:我(?:负责|觉得|不知道|来|已经|主要|能|可以)|we\b|i\b)/i.test(value)) return false;
+    return /怎么|如何|为什么|哪些|什么[。！!]*$|能不能|可不可以|有没有|请介绍|介绍一下|自我介绍|说一下|讲一下|详细说|展开说|对比一下|谈谈|讲讲|^继续[。！!]?$|^(?:how|what|why|when|where|which|who|is|are|can|could|do|does|did|would|tell me|please explain|describe|walk me through|compare)\b/i.test(value);
+  }
+  function markSubmitted(value) {
+    lastSubmitted = keyFor(value);
+    lastSubmittedAt = Date.now();
+    if (keyFor(pending) === lastSubmitted) pending = "";
+  }
+  function finalText(value) {
+    if (!value.trim()) return;
+    transcript = value.trim().slice(0,maxLength);
+    interim = "";
+    const repeated = keyFor(transcript) === lastSubmitted && Date.now() - lastSubmittedAt < 12000;
+    if (automatic && request && !request.finishTimer && !repeated && isQuestion(transcript)) {
+      pending = transcript;
+      onQuestion();
+    }
+  }
   const recognition = () => window.SpeechRecognition || window.webkitSpeechRecognition;
-  const supported = () => {
+  const localSupported = () => {
     const Recognition = recognition();
     return window.isSecureContext && navigator.mediaDevices && Recognition &&
       "processLocally" in Recognition.prototype && typeof Recognition.available === "function";
   };
+  const supported = () => window.isSecureContext && navigator.mediaDevices &&
+    (mode === "local" ? localSupported() : destination && AudioEngine && window.AudioWorkletNode);
   const update = () => {
     const panel = document.querySelector("#interview-audio");
     if (!panel) return;
     const display = supported() && (source !== "tab" || Boolean(navigator.mediaDevices.getDisplayMedia));
     panel.querySelector("[data-audio-source]").value = source;
     panel.querySelector("[data-audio-language]").value = language;
+    panel.querySelector("[data-audio-mode]").value = mode;
+    panel.querySelector("[data-audio-auto]").checked = automatic;
     panel.querySelector("[data-audio-source]").disabled = Boolean(request);
     panel.querySelector("[data-audio-language]").disabled = Boolean(request);
+    panel.querySelector("[data-audio-mode]").disabled = Boolean(request);
     panel.querySelector('[data-action="audio-start"]').disabled = !display || Boolean(request);
     panel.querySelector('[data-action="audio-stop"]').disabled = !request;
-    panel.querySelector('[data-action="audio-use"]').disabled = !text().trim();
+    panel.querySelector('[data-action="audio-use"]').disabled = !questionText();
     panel.querySelector("[data-audio-text]").textContent = text();
     panel.querySelector("[data-audio-status]").textContent = status || (!window.isSecureContext ?
-      "音频需要 HTTPS 或 localhost" : !supported() ? "当前浏览器不支持本机语音转写" :
+      "音频需要 HTTPS 或 localhost" : mode === "server" && !destination ? "请先配置「语音转写」路由" :
+        !supported() ? (mode === "local" ? "本机转写不可用，可选择服务端 ASR" : "当前浏览器不支持音频采集") :
         !display ? "当前浏览器不支持共享标签页音频" : "未采集");
   };
   const release = stream => stream?.getTracks().forEach(track => track.stop());
@@ -37,8 +73,14 @@ const interviewAudio = (() => {
   function stop(message="已停止采集") {
     const active = request;
     request = null;
+    pending = "";
     if (active) {
       try { active.recognizer?.abort(); } catch { /* Already stopped. */ }
+      active.abort?.abort();
+      clearTimeout(active.finishTimer);
+      active.socket?.close();
+      if (active.node) active.node.port.onmessage = null;
+      active.context?.close().catch(() => {});
       release(active.stream);
     }
     status = message;
@@ -51,20 +93,133 @@ const interviewAudio = (() => {
     owner = id;
     transcript = "";
     interim = "";
+    automatic = false;
+    lastSubmitted = "";
+    lastSubmittedAt = 0;
     source = "microphone";
+    mode = localSupported() ? "local" : "server";
     language = preferredLanguage === "English" ? "en-US" : "zh-CN";
+    update();
+  }
+
+  function wav(frame, rate) {
+    const bytes = new ArrayBuffer(44 + frame.byteLength);
+    const header = new DataView(bytes);
+    const ascii = (at, word) => [...word].forEach((letter,i) => header.setUint8(at+i,letter.charCodeAt(0)));
+    ascii(0,"RIFF"); header.setUint32(4,bytes.byteLength-8,true); ascii(8,"WAVE");
+    ascii(12,"fmt "); header.setUint32(16,16,true); header.setUint16(20,1,true); header.setUint16(22,1,true);
+    header.setUint32(24,rate,true); header.setUint32(28,rate*2,true);
+    header.setUint16(32,2,true); header.setUint16(34,16,true);
+    ascii(36,"data"); header.setUint32(40,frame.byteLength,true);
+    new Int16Array(frame).forEach((sample,i) => header.setInt16(44+i*2,sample,true));
+    return bytes;
+  }
+
+  async function startRemote(active, track) {
+    const context = active.context;
+    await context.audioWorklet.addModule("/assets/audio-worklet.js");
+    await context.resume();
+    if (request !== active) return;
+    const input = context.createMediaStreamSource(new MediaStream([track]));
+    const node = active.node = new window.AudioWorkletNode(context,"interview-pcm", {channelCount:1});
+    const queue = [];
+    let sending = false;
+    node.port.onmessage = async event => {
+      if (request !== active) return;
+      if (queue.length >= 3) { stop("转写响应过慢，采集已停止"); return; }
+      queue.push(event.data);
+      if (sending) return;
+      sending = true;
+      try {
+        while (request === active && queue.length) {
+          const response = await fetch(`/api/interviews/${encodeURIComponent(active.owner)}/transcribe?language=${language.slice(0,2)}`, {
+            method:"POST", signal:active.abort.signal,
+            headers:{"Content-Type":"audio/wav","X-ASR-Consent":active.destination.token},
+            body:wav(queue.shift(),context.sampleRate),
+          });
+          const result = await response.json().catch(() => ({}));
+          if (request !== active) return;
+          if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : `转写失败（${response.status}）`);
+          if (result.text) finalText(result.text);
+          update();
+        }
+      } catch (error) {
+        if (request === active) stop(error.message);
+      } finally {
+        sending = false;
+      }
+    };
+    input.connect(node).connect(context.destination);
+    status = "正在采集并分段转写";
+    update();
+  }
+
+  async function startLive(active, track) {
+    const context = active.context;
+    await context.audioWorklet.addModule("/assets/audio-worklet.js");
+    await context.resume();
+    if (request !== active) return;
+    if (context.sampleRate !== 16000) { stop("当前设备未能启用 16 kHz 音频"); return; }
+    const url = new URL(`/api/interviews/${encodeURIComponent(active.owner)}/transcribe/live`,window.location.href);
+    url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+    const socket = active.socket = new WebSocket(url);
+    status = "正在连接百炼实时转写…";
+    update();
+    socket.onopen = () => {
+      if (request === active) socket.send(JSON.stringify({language:language.slice(0,2),consent:active.destination.token}));
+    };
+    socket.onmessage = event => {
+      if (request !== active) return;
+      const result = JSON.parse(event.data);
+      if (result.type === "error") { stop(result.message); return; }
+      if (result.type === "ready" && !active.node) {
+        const input = context.createMediaStreamSource(new MediaStream([track]));
+        const node = active.node = new window.AudioWorkletNode(context,"interview-pcm", {
+          channelCount:1, processorOptions:{realtime:true},
+        });
+        node.port.onmessage = frame => {
+          if (request !== active || active.finishTimer || socket.readyState !== WebSocket.OPEN) return;
+          if (socket.bufferedAmount > 128000) { stop("转写连接过慢，采集已停止"); return; }
+          socket.send(frame.data);
+        };
+        input.connect(node).connect(context.destination);
+        status = "正在实时转写";
+      } else if (result.type === "text") {
+        if (result.final && result.text) finalText(result.text);
+        else interim = result.text;
+      }
+      update();
+    };
+    socket.onerror = () => { if (request === active) stop("无法连接实时转写"); };
+    socket.onclose = () => { if (request === active) stop(active.finishTimer ? "已停止采集" : "实时转写连接已关闭"); };
+  }
+
+  function finish() {
+    const active = request;
+    if (!active?.node || active.socket?.readyState !== WebSocket.OPEN) { stop(); return; }
+    if (active.finishTimer) return;
+    active.finishTimer = setTimeout(() => { if (request === active) stop(); }, 11000);
+    active.socket.send("finish");
+    release(active.stream);
+    status = "已停止采集，等待最后一段文字…";
     update();
   }
 
   async function start() {
     if (!supported() || !owner || request) return;
-    const active = {};
+    const remote = mode === "server";
+    if (remote && !window.confirm(`音频将发送到远程服务并转交以下转写供应商：${destination.hosts.join("、")}。确认已取得必要授权并开始采集？`)) return;
+    const active = {owner, destination};
     request = active;
     transcript = "";
     interim = "";
     status = "等待音频授权…";
     update();
     try {
+      if (remote) {
+        active.abort = new AbortController();
+        active.context = new AudioEngine({sampleRate:16000});
+      }
       const stream = await (source === "tab" ?
         navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"browser"},audio:true,systemAudio:"exclude",
           windowAudio:"exclude",selfBrowserSurface:"exclude"}) :
@@ -81,6 +236,10 @@ const interviewAudio = (() => {
       stream.getTracks().forEach(item => item.addEventListener("ended", () => {
         if (request === active) stop("音频来源已停止");
       }, {once:true}));
+      if (remote) {
+        await (active.destination.protocol === "dashscope" ? startLive(active,track) : startRemote(active,track));
+        return;
+      }
       const Recognition = recognition();
       const options = {langs:[language],processLocally:true};
       const availability = await Recognition.available(options);
@@ -114,7 +273,7 @@ const interviewAudio = (() => {
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const result = event.results[i];
           const phrase = result[0]?.transcript || "";
-          if (result.isFinal) transcript = `${transcript}${phrase} `.slice(-maxLength);
+          if (result.isFinal) finalText(phrase);
           else interim += phrase;
         }
         update();
@@ -133,10 +292,15 @@ const interviewAudio = (() => {
     }
   }
 
-  return {selectInterview, update, start, stop, text, controls: (name,value) => {
+  return {selectInterview, update, start, stop, finish, text, questionText, markSubmitted,
+    takeQuestion: () => { const question = pending; pending = ""; return question; },
+    onQuestion: handler => { onQuestion = handler; },
+    setAutomatic: value => { automatic = value; if (!value) pending = ""; update(); },
+    setDestination: value => { destination = value; }, controls: (name,value) => {
     if (request) return;
     if (name === "source") source = value;
     else if (name === "language") language = value;
+    else if (name === "mode") mode = value;
     status = "";
     update();
   }};
